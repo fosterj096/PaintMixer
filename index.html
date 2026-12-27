@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>PaintMix</title>
+<meta name="claude:search" content="PaintMix is a paint-mixing puzzle game for phones. Players tap tubes of oil paint in whole or half portions to match a target colour and restore damaged patches of paintings, several of them of cats, on a wooden easel. Finished paintings hang in a gallery and can be repainted freely. A Shifting Light mode asks for mixes that hold under candlelight and moonlight. It resembles colour-matching and art-restoration puzzle games.">
+<meta name="theme-color" content="#21140c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PaintMix">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="gesso" width="6" height="6" patternUnits="userSpaceOnUse">
+      <rect width="6" height="6" fill="#efe9dc"/>
+      <path d="M0 6L6 0" stroke="#d9d0bd" stroke-width=".8"/>
+    </pattern>
+    <pattern id="cracks" width="60" height="60" patternUnits="userSpaceOnUse">
+      <path d="M0 12l9 3 7-6 11 4 8-3 12 6 13-2M20 60l3-12-5-9 4-11M44 0l-2 9 6 8-3 12 5 9M0 41l12 2 9-5 14 3 10-4 15 2" fill="none" stroke="rgba(0,0,0,.4)" stroke-width=".7"/>
+      <path d="M0 13l9 3 7-6 11 4 8-3 12 6 13-2" fill="none" stroke="rgba(255,240,210,.12)" stroke-width=".5"/>
+    </pattern>
+  </defs>
+</svg>
+
+<main id="app">
+  <section id="s-title" class="screen">
+    <svg class="easel-art" viewBox="0 0 340 380" role="img" aria-label="A wooden easel holding a painting">
+      <path d="M100 380L160 40h20l60 340h-16L170 90 116 380Z" fill="#4a2e1b"/>
+      <path d="M165 40h10v340h-10z" fill="#3a2414"/>
+      <rect x="18" y="300" width="304" height="16" rx="3" fill="#5c3a24"/>
+      <rect x="18" y="300" width="304" height="4" fill="#8a5a36"/>
+      <g transform="translate(28 46)">
+        <rect x="-8" y="-8" width="300" height="258" fill="#6b4520"/>
+        <rect x="-4" y="-4" width="292" height="250" fill="#a87a43"/>
+        <svg id="title-painting" x="0" y="0" width="284" height="242" viewBox="0 0 300 240" preserveAspectRatio="none"></svg>
+      </g>
+      <rect x="150" y="28" width="40" height="14" rx="3" fill="#5c3a24"/>
+    </svg>
+    <h1>Paint<span>Mix</span></h1>
+    <p class="tagline">Mix true colours from the tubes on your palette and bring damaged paintings back to life.</p>
+    <div class="menu">
+      <button class="primary" id="go-commissions">Commissions <small id="prog-c"></small></button>
+      <button id="go-light">Shifting Light <small id="prog-l"></small></button>
+      <button class="ghost" id="go-gallery">Gallery <small id="prog-g"></small></button>
+      <button class="ghost install" id="go-install" hidden>Get the app <small>on your home screen</small></button>
+    </div>
+  </section>
+
+  <section id="s-chapters" class="screen">
+    <div class="bar"><button class="back" data-go="title" aria-label="Back">‹</button><div class="ttl"><h2>Commissions</h2><p>Each painting has damaged patches. Match each patch's colour to restore it. Tap a restored patch to replay it.</p></div></div>
+    <div class="cards" id="chapter-list"></div>
+  </section>
+
+  <section id="s-gallery" class="screen">
+    <div class="bar"><button class="back" data-go="title" aria-label="Back">‹</button><div class="ttl"><h2>Gallery</h2><p>Tap a finished painting to repaint it however you like.</p></div></div>
+    <div class="wall" id="gallery-wall"></div>
+  </section>
+
+  <section id="s-play" class="screen">
+    <div class="bar">
+      <button class="back" id="play-back" aria-label="Back">‹</button>
+      <div class="ttl"><h2 id="play-title"></h2><p class="sub" id="play-sub"></p></div>
+      <button class="ghost brassline" id="hint-btn">Hint</button>
+    </div>
+
+    <div class="easel" id="easel">
+      <div class="frame"><svg id="play-painting" viewBox="0 0 300 240"></svg></div>
+      <div class="easel-side"><p class="sub" id="easel-note"></p><button class="fold" id="fold">Fold painting away</button></div>
+    </div>
+    <div class="lampview" id="lampview">
+      <div class="bigswatch"><div id="big-t"><span class="plaque">Commission</span></div><div id="big-m"><span class="plaque">Your mix</span></div></div>
+      <div class="lamps" id="lamps"></div>
+    </div>
+
+    <div class="swatches" id="swatches">
+      <figure class="pool target"><div class="pool-c" id="sw-target"></div><figcaption class="plaque">Target</figcaption></figure>
+      <figure class="pool"><div class="pool-c mixc" id="sw-mix"></div><figcaption class="plaque" id="mix-label">Your mix</figcaption></figure>
+    </div>
+
+    <div class="palette">
+      <div class="palette-top">
+        <div class="pour" role="group" aria-label="Pour size">
+          <button id="pour-1" class="on">1</button><button id="pour-h">½</button>
+        </div>
+        <span class="brush" id="brush" title="On your brush"></span>
+        <span class="parts" id="parts">Empty palette</span>
+      </div>
+      <div class="blobs" id="blobs"></div>
+    </div>
+
+    <div class="chips" id="chips"></div>
+    <div class="actions">
+      <button class="ghost" id="undo">Undo</button>
+      <button class="ghost" id="scrape">Scrape</button>
+      <button class="primary" id="submit">Restore patch</button>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="overlay"><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/color.js"></script>
+<script src="js/pigments.js"></script>
+<script src="js/paintings.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
