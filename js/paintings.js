@@ -36,6 +36,70 @@
   // decoration drawn right after the region, so later regions cover it:
   // shade / lite (dark or light glaze), ink / crease / line (strokes),
   // dark / spark (small solid accents like pupils and glints).
+  // ---- Helpers for the newer paintings ----
+  // Shapes in these paintings all wind clockwise, so where two shapes of one
+  // region overlap they add up instead of punching a hole.
+  // A polygon from points (turned clockwise if need be), and clockwise ellipses.
+  const P = (pts) => {
+    let a = 0;
+    pts.forEach(([x, y], i) => { const [u, v] = pts[(i + 1) % pts.length]; a += x * v - u * y; });
+    return 'M' + (a < 0 ? pts.slice().reverse() : pts).map(([x, y]) => `${n1(x)} ${n1(y)}`).join('L') + 'Z';
+  };
+  const Ec = (x, y, rx, ry) => `M${n1(x - rx)} ${n1(y)}a${rx} ${ry} 0 1 1 ${n1(2 * rx)} 0a${rx} ${ry} 0 1 1 ${n1(-2 * rx)} 0Z`;
+  const Cc = (x, y, r) => Ec(x, y, r, r);
+  // A puffy cloud of width w sitting on (x, y).
+  const cloud = (x, y, w) => `M${x} ${y}q${n1(w * 0.06)} ${n1(-w * 0.2)} ${n1(w * 0.26)} ${n1(-w * 0.16)}q${n1(w * 0.12)} ${n1(-w * 0.26)} ${n1(w * 0.38)} ${n1(-w * 0.08)}q${n1(w * 0.24)} ${n1(-w * 0.02)} ${n1(w * 0.36)} ${n1(w * 0.24)}z`;
+  // A spruce: four jagged tiers and a stub of trunk, base at (x, y), height h.
+  const spruce = (x, y, h) => {
+    const R = [];
+    for (let i = 1; i <= 4; i++) { const t = i / 4, yy = y - h + h * 0.9 * t, w = h * 0.3 * t; R.push([x + w, yy]); if (i < 4) R.push([x + w * 0.4, yy]); }
+    const L = R.slice().reverse().map(([px, py]) => [2 * x - px, py]);
+    return P([[x, y - h], ...R, ...L]) + P([[x - h * 0.03, y - h * 0.1], [x + h * 0.03, y - h * 0.1], [x + h * 0.03, y], [x - h * 0.03, y]]);
+  };
+  // A figure's drawing kit: coordinates relative to its feet at (cx, fy), scaled by u.
+  // D() maps every x,y pair of an absolute M/L/C/Q path.
+  const fig = (cx, fy, u) => {
+    const X = (x) => n1(cx + x * u), Y = (y) => n1(fy + y * u);
+    return {
+      P: (pts) => P(pts.map(([x, y]) => [cx + x * u, fy + y * u])),
+      C: (x, y, r) => Cc(cx + x * u, fy + y * u, n1(r * u)),
+      E: (x, y, rx, ry) => Ec(cx + x * u, fy + y * u, n1(rx * u), n1(ry * u)),
+      D: (path) => path.replace(/(-?\d*\.?\d+)[ ,]+(-?\d*\.?\d+)/g, (_, x, y) => `${X(+x)} ${Y(+y)}`),
+    };
+  };
+  // Cape North: Julia and Justin walking away up the trail, holding hands.
+  const cJ = fig(108, 216, 1.45), cN = fig(148, 213, 1.55);
+  // Summer pickleball: Justin on the left, Julia on the right.
+  const pJu = fig(74, 228, 1.55), pJa = fig(226, 226, 1.5);
+  // The net's mesh, seen at an angle: far post (174, 108-126), near post (126, 198-236).
+  const netMesh = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9].map((t) => `M${n1(174 - 48 * t)} ${n1(110 + 90 * t)}V${n1(126 + 110 * t)}`).join('')
+    + [0.3, 0.55, 0.8].map((f) => `M174 ${n1(110 + 16 * f)}L126 ${n1(200 + 36 * f)}`).join('');
+  // A front-facing cat head with ears, centred on (x, y), radius r.
+  const catHead = (x, y, r) => Ec(x, y, n1(r * 1.12), n1(r * 0.92)) + P([[x - r * 1, y - r * 0.3], [x - r * 0.8, y - r * 1.28], [x - r * 0.18, y - r * 0.8]]) + P([[x + r * 1, y - r * 0.3], [x + r * 0.8, y - r * 1.28], [x + r * 0.18, y - r * 0.8]]);
+  const catEars = (x, y, r) => P([[x - r * 0.84, y - r * 0.42], [x - r * 0.74, y - r * 1.06], [x - r * 0.36, y - r * 0.74]]) + P([[x + r * 0.84, y - r * 0.42], [x + r * 0.74, y - r * 1.06], [x + r * 0.36, y - r * 0.74]]);
+  const catNose = (x, y, r) => P([[x - r * 0.13, y + r * 0.12], [x + r * 0.13, y + r * 0.12], [x, y + r * 0.27]]);
+  // Sleepy face: closed happy eyes, mouth and whiskers.
+  const catSleep = (x, y, r) => `M${n1(x - r * 0.62)} ${n1(y - r * 0.08)}q${n1(r * 0.22)} ${n1(r * 0.2)} ${n1(r * 0.44)} 0M${n1(x + r * 0.18)} ${n1(y - r * 0.08)}q${n1(r * 0.22)} ${n1(r * 0.2)} ${n1(r * 0.44)} 0`
+    + `M${x} ${n1(y + r * 0.27)}v${n1(r * 0.1)}q${n1(-r * 0.12)} ${n1(r * 0.14)} ${n1(-r * 0.24)} ${n1(r * 0.02)}M${x} ${n1(y + r * 0.37)}q${n1(r * 0.12)} ${n1(r * 0.14)} ${n1(r * 0.24)} ${n1(r * 0.02)}`
+    + `M${n1(x - r * 0.4)} ${n1(y + r * 0.3)}l${n1(-r * 0.7)} ${n1(-r * 0.1)}M${n1(x - r * 0.4)} ${n1(y + r * 0.4)}l${n1(-r * 0.7)} ${n1(r * 0.08)}M${n1(x + r * 0.4)} ${n1(y + r * 0.3)}l${n1(r * 0.7)} ${n1(-r * 0.1)}M${n1(x + r * 0.4)} ${n1(y + r * 0.4)}l${n1(r * 0.7)} ${n1(r * 0.08)}`;
+  // A five-petal flower.
+  const flower = (x, y, r) => [0, 72, 144, 216, 288].map((a) => Cc(x + Math.cos(a * Math.PI / 180) * r, y + Math.sin(a * Math.PI / 180) * r, n1(r * 0.72))).join('');
+  const dressFlowers = [[118, 160], [140, 150], [168, 156], [186, 148], [112, 214], [134, 196], [160, 204], [190, 200], [122, 232], [150, 228], [180, 232], [200, 222], [104, 186]];
+  // Jagged fur: points round part of an ellipse (degrees a0 to a1), alternating long and short.
+  const fur = (x, y, rx, ry, a0, a1, n, k) => {
+    const pts = [];
+    for (let i = 0; i <= n; i++) { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180, f = i % 2 ? k : 1; pts.push([x + Math.cos(a) * rx * f, y + Math.sin(a) * ry * f]); }
+    return P(pts);
+  };
+  // Open eyes for a cat head at (x, y) with radius r: two ellipses.
+  const catEyes = (x, y, r) => Ec(x - r * 0.38, y - r * 0.06, n1(r * 0.17), n1(r * 0.15)) + Ec(x + r * 0.38, y - r * 0.06, n1(r * 0.17), n1(r * 0.15));
+  const catPupils = (x, y, r) => Ec(x - r * 0.38, y - r * 0.04, n1(r * 0.05), n1(r * 0.12)) + Ec(x + r * 0.38, y - r * 0.04, n1(r * 0.05), n1(r * 0.12));
+  // Mouth and whiskers (no eyes) for a cat head.
+  const catMouth = (x, y, r) => `M${x} ${n1(y + r * 0.27)}v${n1(r * 0.1)}q${n1(-r * 0.12)} ${n1(r * 0.14)} ${n1(-r * 0.24)} ${n1(r * 0.02)}M${x} ${n1(y + r * 0.37)}q${n1(r * 0.12)} ${n1(r * 0.14)} ${n1(r * 0.24)} ${n1(r * 0.02)}`
+    + `M${n1(x - r * 0.4)} ${n1(y + r * 0.3)}l${n1(-r * 0.7)} ${n1(-r * 0.1)}M${n1(x - r * 0.4)} ${n1(y + r * 0.4)}l${n1(-r * 0.7)} ${n1(r * 0.08)}M${n1(x + r * 0.4)} ${n1(y + r * 0.3)}l${n1(r * 0.7)} ${n1(-r * 0.1)}M${n1(x + r * 0.4)} ${n1(y + r * 0.4)}l${n1(r * 0.7)} ${n1(r * 0.08)}`;
+  // Long Hank's stripes, all the way along.
+  const longStripes = Array.from({ length: 12 }, (_, i) => { const x = 84 + i * 13; return `M${x} 123q6 8 1 17q-3-8-5-17z`; }).join('');
+
   const CHAPTERS = [
     {
       id: 'harbor', title: 'Harbor at Dusk', by: 'justin', ask: 'Justin wants something calm for the hallway', decoys: 2,
@@ -126,7 +190,7 @@
         { name: 'Windowsill', d: 'M40 150h220v14h-220zM50 164h200v6h-200z', r: { burntSienna: 1, white: 1 }, x: [
           ['lite', 'M40 150h220v2.5h-220z'], ['shade', 'M50 164h200v6h-200z'], ['crease', 'M70 157h30M150 158h40'],
         ] },
-        { name: 'Flower pot', d: 'M216 128h28l-4 22h-20z', r: { burntSienna: 1, cadRed: 0.5, white: 1 }, x: [
+        { name: 'Flower pot', d: 'M216 128h28l-4 22h-20z', r: { ultramarine: 1, white: 1 }, x: [
           ['shade', 'M234 128h10l-4 22h-8z'], ['crease', 'M216.6 133h26.8'],
         ] },
         { name: 'Pot plant', d: 'M230 128c-14-6-20-20-12-28c6 8 12 16 12 28zM230 128c14-6 20-22 10-30c-6 8-10 18-10 30zM230 128c0-12 2-26 0-36c-4 10-4 24 0 36z', r: { sapGreen: 2, white: 0.5 }, x: [
@@ -337,6 +401,241 @@
         { name: 'Glowing eyes', d: E(215.4, 140, 2.4, 1.8) + E(140, 171, 2, 1.5), r: { lemon: 2, sapGreen: 0.5 }, x: [
           ['dark', E(215.4, 140, 0.6, 1.6) + E(140, 171, 0.5, 1.3)],
         ] },
+      ],
+    },
+    {
+      id: 'capenorth', title: 'Hiking Cape North', by: 'justin', ask: 'Our beautiful hike of Cape North', decoys: 4,
+      regions: [
+        { name: 'Summer sky', d: 'M0 0H300V100H0Z', r: { cerulean: 1, white: 3 }, x: [
+          ['lite', cloud(28, 40, 70) + cloud(180, 26, 54) + cloud(236, 54, 40)],
+          ['lite', 'M0 70H300V100H0Z'], ['ink', 'M118 46q4-4 8 0q4-4 8 0M140 58q3-3 6 0q3-3 6 0M96 30q3-3 6 0q3-3 6 0'],
+        ] },
+        { name: 'Atlantic', d: 'M0 92H300V240H0Z', r: { phthalo: 1, ultramarine: 0.5, white: 2 }, x: [
+          ['lite', 'M0 92H300V96H0Z'],
+          ['line', 'M160 110h18M196 116h26M240 108h20M270 120h18M180 126h14M220 132h22M262 140h16M150 120h10'],
+          ['line', 'M266 210q6-4 12 0q6-4 12 0M276 222q6-4 12 0M262 232q6-4 12 0q6-4 12 0'],
+        ] },
+        { name: 'Far highlands', d: 'M144 101C156 97 166 80 182 73C198 66 248 64 274 66C287 68 295 73 300 76V103H144Z', r: { ultramarine: 1, sapGreen: 0.5, white: 3 }, x: [
+          ['lite', 'M182 73C198 66 248 64 274 66C287 68 295 73 300 76V79C280 72 230 70 182 76Z'],
+          ['shade', 'M144 101C200 95 260 96 300 98V103H144Z'],
+          ['shade', 'M170 84l6 16M196 78l4 20M230 76l2 22M262 74l-2 24M286 76l-4 22'],
+        ] },
+        { name: 'Highland grass', d: 'M0 64C30 66 60 76 90 92C120 108 150 126 180 140C196 147 206 150 214 152C222 178 232 210 246 240H0Z', r: { sapGreen: 1.5, ochre: 1, white: 1 }, x: [
+          ['lite', 'M0 64C30 66 60 76 90 92C60 84 30 77 0 75Z'],
+          ['shade', 'M0 196C70 186 150 196 246 240H0Z'], ['shade', 'M0 222C80 214 160 220 230 240H0Z'],
+          ['crease', scatter(41, 34, 6, 120, 220, 236, (x, y) => `M${x} ${y}l-2-6M${n1(x + 3)} ${y}v-7M${n1(x + 6)} ${y}l2-6`)],
+          ['lite', scatter(42, 16, 150, 140, 210, 170, (x, y) => `M${x} ${y}l-1-4M${n1(x + 2)} ${y}v-5`)],
+        ] },
+        { name: 'Sea cliffs', d: 'M214 152C240 160 270 168 300 172V198C290 196 280 202 268 200C262 214 258 226 262 240H246C232 210 222 178 214 152Z', r: { rawUmber: 1, ultramarine: 0.5, white: 2 }, x: [
+          ['lite', 'M214 152C240 160 270 168 300 172V176C270 172 240 165 216 158Z'],
+          ['shade', 'M232 170l6 30M252 174l4 22M274 178l-2 18M244 200l6 34M228 190l8 30'],
+          ['shade', 'M268 200C262 214 258 226 262 240H246C240 226 236 214 234 204C246 206 258 204 268 200Z'],
+        ] },
+        { name: 'Spruce trees', d: spruce(14, 84, 46) + spruce(34, 86, 36) + spruce(52, 92, 28) + spruce(4, 110, 40) + spruce(70, 100, 22) + spruce(196, 150, 26) + spruce(212, 156, 20) + spruce(186, 146, 18), r: { viridian: 1, black: 0.5, sapGreen: 0.5 }, x: [
+          ['lite', 'M14 38l5 12M34 50l4 9M52 64l3 7M196 124l3 7'],
+        ] },
+        { name: 'Dirt trail', d: 'M46 240C72 214 94 204 102 188C108 172 112 158 132 146C142 140 150 136 162 132L167 134C158 140 150 148 150 160C152 174 162 188 158 202C152 218 136 228 148 240Z', r: { rawUmber: 1, ochre: 1, white: 1.5 }, x: [
+          ['shade', 'M46 240C72 214 94 204 102 188C98 206 82 224 66 240Z'],
+          ['dark', scatter(43, 7, 80, 222, 140, 238, (x, y) => Ec(x, y, 1.2, 0.7))],
+          ['lite', 'M124 230q6-3 10 0M118 214q5-2 9 0M132 168q3-2 6 0'],
+        ] },
+        { name: 'Sun-kissed skin', d: cJ.P([[-1.8, -49], [1.8, -49], [1.8, -45], [-1.8, -45]]) + cJ.P([[-7, -46], [7, -46], [6, -42], [-6, -42]])
+            + cJ.P([[-7.5, -46], [-5, -45], [-6.5, -29], [-9, -29.5]]) + cJ.C(-8, -28.5, 1.6)
+            + cJ.P([[5, -45], [7.5, -46], [14.5, -31], [12.5, -29.5]]) + cJ.C(14, -30, 1.7)
+            
+            + cN.E(-5.2, -53, 1.2, 2) + cN.E(5.2, -53, 1.2, 2) + cN.P([[-2.2, -50], [2.2, -50], [2.2, -46], [-2.2, -46]]) + cN.C(-12.7, -26, 1.7) + cN.C(10.4, -28, 1.8),
+          r: { white: 4, ochre: 1, burntSienna: 0.5 }, x: [
+        ] },
+        { name: 'Julia’s grey-green jacket', d: cJ.P([[-6.5, -46], [6.5, -46], [7.4, -27], [-7.4, -27]]) + cJ.P([[-7.5, -46], [-5, -45], [-6.4, -30.4], [-8.9, -30.9]]) + cJ.P([[5, -45], [7.5, -46], [13.6, -32.2], [11.7, -30.9]]),
+          r: { sapGreen: 0.5, black: 0.5, white: 3.5 }, x: [
+          ['crease', cJ.D('M0 -45L0 -28M-7 -30L7 -30M-4 -38L-6.2 -31M4 -38L6.2 -31')],
+          ['shade', cJ.D('M-4.5 -46C-3 -43 3 -43 4.5 -46Z')], ['shade', cJ.P([[2.4, -46], [6.5, -46], [7.4, -27], [3.4, -27]])],
+        ] },
+        { name: 'Grey hiking pants', d: cJ.P([[-7, -27.5], [7, -27.5], [6.2, -4], [2.6, -4], [0.4, -19], [-1.8, -3.2], [-5.4, -3.2]]), r: { black: 1, white: 2 }, x: [
+          ['crease', cJ.D('M0.4 -27L0.4 -19M-3.6 -18L-3.6 -4M4.4 -18L4.4 -5')],
+          ['dark', cJ.E(-3.6, -2.2, 2.9, 1.7) + cJ.E(4.4, -3.2, 2.9, 1.7)],
+        ] },
+        { name: 'Blonde ponytail', d: cJ.C(0, -53, 5.6) + cJ.D('M5.5 -54C6 -49 5 -46 4 -45L-4 -45C-5 -46 -6 -49 -5.5 -54Z') + cJ.D('M-1 -54C6 -52 8 -44 4 -37C3 -42 1 -46 -2 -50Z'), r: { white: 2, ochre: 1, cadYellow: 0.5 }, x: [
+          ['crease', cJ.D('M-2 -57C-1 -52 -2 -48 -3 -46M2 -57C2 -52 2 -48 2 -46M1 -52C5 -48 5 -43 4 -39')],
+        ] },
+        { name: 'Justin’s green sweater', d: cN.P([[-8.5, -48], [8.5, -48], [9.5, -44], [8.5, -27], [-8.5, -27], [-9.5, -44]]) + cN.P([[-9.5, -47], [-6.5, -44], [-11.2, -26.5], [-14.2, -27.8]]) + cN.P([[6.5, -44], [9.5, -47], [11.8, -29.5], [9, -29]]),
+          r: { sapGreen: 1, viridian: 1, white: 1, black: 0.5 }, x: [
+          ['shade', cN.P([[-6, -46], [6, -46], [6.5, -33], [-6.5, -33]])], ['crease', cN.P([[-6, -46], [6, -46], [6.5, -33], [-6.5, -33]]) + cN.D('M-4 -42L4 -42M-8.5 -29.5L8.5 -29.5')],
+          ['lite', cN.P([[-8.5, -48], [8.5, -48], [8.7, -47], [-8.7, -47]])],
+        ] },
+        { name: 'Dark jeans', d: cN.P([[-8.3, -27.5], [8.3, -27.5], [7.8, -3], [2, -3], [0.3, -18], [-1.5, -3], [-7.3, -3]]), r: { ultramarine: 1, black: 1, white: 0.5 }, x: [
+          ['crease', cN.D('M0.3 -27L0.3 -18M-4.5 -20L-4.4 -4M5 -20L5 -4')],
+          ['dark', cN.E(-4.5, -2.2, 3.4, 1.8) + cN.E(5, -2.2, 3.4, 1.8)],
+        ] },
+        { name: 'Justin’s brown hair', d: cN.C(0, -54.5, 5.3) + cN.D('M5 -52C4 -48 -4 -48 -5 -52Z'), r: { burntUmber: 2, white: 0.5 }, x: [
+          ['crease', cN.D('M-3 -58C-2 -55 -3 -52 -3 -50M1 -59C1 -55 1 -52 1 -50M4 -57C4 -54 3.5 -52 3.5 -50')],
+        ] },
+      ],
+    },
+    {
+      id: 'pickleball', title: 'Pickleball Pwnage', by: 'justin', ask: 'You know I aint letting you win', decoys: 4,
+      regions: [
+        { name: 'Bright sky', d: 'M0 0H300V90H0Z', r: { cerulean: 1, white: 2 }, x: [
+          ['lite', Cc(252, 30, 26)], ['spark', Cc(252, 30, 13)],
+          ['lite', cloud(30, 36, 60) + cloud(120, 22, 44)],
+          ['shade', crown(14, 80, 16) + crown(44, 76, 20) + crown(80, 82, 14) + crown(112, 78, 18) + crown(150, 82, 15) + crown(186, 76, 19) + crown(222, 82, 14) + crown(256, 78, 18) + crown(290, 80, 16)],
+        ] },
+        { name: 'Windscreen fence', d: 'M0 84H300V118H0Z', r: { viridian: 1, sapGreen: 1, black: 0.5 }, x: [
+          ['lite', 'M0 84H300V86.5H0Z'], ['crease', 'M2 84v34M62 84v34M122 84v34M182 84v34M242 84v34M298 84v34'],
+          ['shade', 'M0 112H300V118H0Z'],
+        ] },
+        { name: 'Blue court', d: 'M0 118H300V240H0Z', r: { ultramarine: 1, cerulean: 1, white: 1.5 }, x: [
+          ['line', 'M22 126H278M-6 232H306M22 126L-6 232M278 126L306 232M120 126L96 232M212 126L188 232M22 179H120M188 179H292'],
+          ['shade', Ec(76, 230, 22, 4) + Ec(226, 228, 20, 4)],
+          ['lite', 'M0 118H300V121H0Z'],
+        ] },
+        { name: 'The net', d: P([[174, 108], [174, 126], [126, 236], [126, 198]]) + P([[172.5, 104], [175.5, 104], [175.5, 127], [172.5, 127]]) + P([[124.2, 192], [127.8, 192], [127.8, 238], [124.2, 238]]), r: { black: 2, white: 0.5 }, x: [
+          ['line', netMesh],
+          ['spark', P([[174, 108], [174, 111], [126, 201.5], [126, 198]])],
+        ] },
+        { name: 'Justin’s skin', d: pJu.E(0, -56, 5.2, 6.2) + pJu.P([[-2, -51], [2, -51], [2, -46], [-2, -46]])
+            + pJu.P([[7.5, -45], [10, -46.5], [16.5, -57], [14.5, -59]]) + pJu.C(15.8, -58.6, 1.8)
+            + pJu.P([[-8.5, -44], [-6.5, -42], [-12, -29], [-14, -30.5]]) + pJu.C(-13.4, -29.4, 1.8)
+            + pJu.P([[-7.5, -16], [-3.5, -16], [-4.5, -3], [-7.5, -3]]) + pJu.P([[2, -16], [6, -16], [8.2, -3], [5.2, -3]])
+            + pJu.E(-5.3, -56, 1.1, 1.9) + pJu.E(5.3, -56, 1.1, 1.9),
+          r: { white: 4, cadRed: 0.5, rawUmber: 0.5 }, x: [
+          ['dark', pJu.C(-2, -57.3, 0.75) + pJu.C(2.2, -57.3, 0.75)],
+          ['ink', pJu.D('M-3.4 -59.6L-0.9 -59.9M1 -59.9L3.6 -59.6')],
+          ['spark', pJu.E(-6, -1.6, 3.4, 1.8) + pJu.E(6.8, -1.6, 3.4, 1.8)],
+        ] },
+        { name: 'Green tee', d: pJu.P([[-8, -47], [8, -47], [9.5, -42], [8.5, -26], [-8.5, -26], [-9.5, -42]]) + pJu.P([[8, -47], [11.5, -44], [9.5, -40.5], [7.5, -42]]) + pJu.P([[-8, -47], [-11, -42], [-8.6, -40], [-7, -43]]),
+          r: { sapGreen: 1, viridian: 1, white: 1 }, x: [
+          ['shade', pJu.P([[2, -47], [8, -47], [9.5, -42], [8.5, -26], [3, -26]])],
+          ['crease', pJu.D('M-2.5 -47Q0 -44.6 2.5 -47M-6 -36L-4 -33')],
+        ] },
+        { name: 'Dark shorts', d: pJu.P([[-8.5, -26.5], [8.5, -26.5], [9, -15.5], [1.2, -15.5], [0, -21], [-1.2, -15.5], [-9, -15.5]]), r: { ultramarine: 1, black: 1, white: 0.5 }, x: [
+          ['crease', pJu.D('M0 -26L0 -21M-8.8 -18L-1.4 -18')],
+        ] },
+        { name: 'Brown hair and beard', d: pJu.D('M-5.6 -57C-6.2 -64 -2 -66.6 1 -66.2C5 -66 6.4 -62 5.6 -57C4.6 -60.5 2 -62 0 -62C-2.6 -62 -4.6 -60.5 -5.6 -57Z')
+            + pJu.D('M-5.3 -57C-5.6 -51 -3 -48.2 0 -48.2C3 -48.2 5.6 -51 5.3 -57C4.4 -54.6 3 -53.6 1.8 -54.2C0.6 -54.8 -0.6 -54.8 -1.8 -54.2C-3 -53.6 -4.4 -54.6 -5.3 -57Z'),
+          r: { burntUmber: 2, white: 0.5 }, x: [
+          ['spark', pJu.D('M-2.2 -52.6Q0 -50.8 2.2 -52.6Q0 -51.8 -2.2 -52.6Z')],
+          ['crease', pJu.D('M-3 -64C-1 -63 1 -63.4 3 -64.6')],
+        ] },
+        { name: 'Julia’s olive skin', d: pJa.E(0, -52.5, 4.8, 5.8) + pJa.P([[-1.8, -47.5], [1.8, -47.5], [1.8, -43], [-1.8, -43]]) + pJa.P([[-6, -44.5], [6, -44.5], [5.5, -41], [-5.5, -41]])
+            + pJa.P([[-6.5, -44], [-4.6, -42], [-12, -37.5], [-13.2, -39.8]]) + pJa.C(-13.4, -38.6, 1.6)
+            + pJa.P([[4.6, -42], [6.5, -44], [9.6, -36], [7.6, -35]]) + pJa.P([[7.6, -35], [9.6, -36], [6.4, -31], [5, -32]])
+            + pJa.P([[-6, -25], [-2.5, -25], [-3.6, -3], [-6.6, -3]]) + pJa.P([[2.5, -25], [6, -25], [7.4, -3], [4.4, -3]]),
+          r: { white: 3, ochre: 1, burntSienna: 0.5 }, x: [
+          ['dark', pJa.C(-1.9, -53.6, 0.7) + pJa.C(1.9, -53.6, 0.7)],
+          ['spark', pJa.D('M-2 -50.2Q0 -48.2 2 -50.2Z') + pJa.E(-5.4, -1.6, 3, 1.7) + pJa.E(6.2, -1.6, 3, 1.7)],
+        ] },
+        { name: 'Pink athletic dress', d: pJa.P([[-5.2, -44.6], [-3.4, -44.6], [0, -41.6], [3.4, -44.6], [5.2, -44.6], [5.4, -33], [9.6, -23], [-9.6, -23], [-5.4, -33]]),
+          r: { alizarin: 0.5, cadRed: 0.5, white: 3 }, x: [
+          ['spark', pJa.P([[-5.3, -42], [-4.5, -42], [-4.6, -33], [-5.5, -33]]) + pJa.P([[5.3, -42], [4.5, -42], [4.6, -33], [5.5, -33]])],
+          ['crease', pJa.D('M-5.4 -33L5.4 -33M-3 -32L-5 -23.5M0 -32L0 -23.5M3 -32L5 -23.5')],
+          ['shade', pJa.P([[1.6, -33], [5.4, -33], [9.6, -23], [5, -23]])],
+        ] },
+        { name: 'Long blonde hair', d: pJa.D('M-5.4 -52C-6 -60 -2 -62.6 0.6 -62.4C4 -62.2 6 -59 5.4 -52C4.2 -56 1.4 -58 -1 -57.6C-3 -57.2 -4.6 -55.4 -5.4 -52Z')
+            + pJa.D('M-4.7 -53C-5 -51 -4.8 -49 -4.6 -46C-4.6 -42 -5.4 -39.4 -6.8 -38C-7.6 -42 -7 -48 -5.4 -53Z') + pJa.D('M5.4 -53C7 -48 7.6 -42 6.8 -38C5.4 -39.4 4.6 -42 4.6 -46C4.8 -49 5 -51 4.7 -53Z'),
+          r: { white: 2, ochre: 1, cadYellow: 0.5 }, x: [
+          ['crease', pJa.D('M-5.6 -50C-6.2 -46 -6.2 -42 -6 -40M5.6 -50C6.2 -46 6.2 -42 6 -40M-2 -60C0 -58.6 2.4 -58.6 4 -59.6')],
+        ] },
+        { name: 'Paddles', d: pJu.E(19.5, -65, 4.4, 5.4) + pJu.P([[15, -59.6], [16.6, -58.2], [18.6, -61.4], [17.2, -62.2]]) + pJa.E(-19, -41, 4.2, 5.2) + pJa.P([[-13.8, -39.6], [-14.4, -37.6], [-16.4, -39.2], [-15.8, -40.6]]),
+          r: { cadRed: 1, burntSienna: 0.5 }, x: [
+          ['lite', pJu.E(18.2, -66.4, 2, 2.6) + pJa.E(-20, -42.4, 2, 2.4)], ['crease', pJu.E(19.5, -65, 3.4, 4.4) + pJa.E(-19, -41, 3.2, 4.2)],
+        ] },
+        { name: 'Pickleball', d: Cc(146, 100, 4.2), r: { lemon: 1, sapGreen: 0.5, white: 1 }, x: [
+          ['dark', Cc(144.6, 98.8, 0.8) + Cc(147.6, 99.6, 0.8) + Cc(145.6, 102, 0.8)],
+          ['line', 'M126 106h12M122 112h14M130 100h8'],
+        ] },
+      ],
+    },
+    {
+      id: 'bowlbros', title: 'Imminent Disaster', by: 'hank', ask: 'What came first: the Sully or the Hank?', decoys: 4,
+      regions: [
+        { name: 'Mint wall', d: 'M0 0H300V170H0Z', r: { white: 3, cerulean: 0.5, sapGreen: 0.5 }, x: [
+          ['lite', 'M30 0h44l-40 170h-44zM96 0h20l-40 170h-20z'], ['shade', 'M0 158H300V170H0Z'],
+        ] },
+        { name: 'Wood floor', d: 'M0 166H300V240H0Z', r: { burntUmber: 1, black: 0.5, white: 1 }, x: [
+          ['crease', 'M0 186H300M0 210H300M40 166v20M150 166v20M250 166v20M90 186v24M200 186v24M20 210v30M130 210v30M240 210v30'],
+          ['shade', Ec(150, 218, 66, 8)], ['lite', 'M0 166H300V169H0Z'],
+        ] },
+        { name: 'A bowl far too small', d: 'M96 176C98 200 116 214 150 214C184 214 202 200 204 176Z' + Ec(150, 176, 54, 8) + P([[128, 212], [172, 212], [170, 220], [130, 220]]), r: { cerulean: 1, white: 3 }, x: [
+          ['lite', 'M104 186C110 202 124 208 140 210C124 204 112 196 108 184Z'], ['shade', 'M180 210C194 204 200 194 202 180C204 200 194 210 180 214Z'],
+          ['ink', 'M58 196l-8 2M60 204l-7 5M244 196l8 2M242 204l7 5'],
+        ] },
+        { name: 'Blue bowl stripe', d: 'M100 188C130 194 170 194 200 188L198 196C170 202 130 202 102 196Z', r: { ultramarine: 1, white: 1 }, x: [
+          ['spark', Cc(126, 195, 1.6) + Cc(150, 197, 1.6) + Cc(174, 195, 1.6)],
+        ] },
+        { name: 'Hank’s orange fur', d: 'M64 184C56 150 72 112 108 108C140 108 160 140 158 186C140 192 120 194 100 190C84 192 70 190 64 184Z' + catHead(104, 84, 28) + 'M70 190C54 194 50 206 56 218C58 224 50 226 46 220C36 202 44 184 66 180Z',
+          r: { ochre: 2, cadRed: 0.5, white: 1 }, x: [
+          ['lite', Ec(104, 96, 12, 8) + Ec(110, 146, 16, 26)],
+          ['ink', catMouth(104, 84, 28)],
+          ['shade', 'M64 186C60 170 62 150 70 136C70 156 74 172 80 186Z'],
+        ] },
+        { name: 'Hank’s stripes', d: P([[97, 62], [100, 74], [102, 62]]) + P([[103, 60], [104, 74], [107, 60]]) + P([[109, 62], [108, 74], [112, 62]])
+            + 'M66 140q10-6 18 2q-10-2-18 4zM62 160q10-4 18 4q-10-2-18 2zM140 136q8-6 14 0q-8 0-14 4zM146 156q6-4 12 2q-6-1-12 2zM50 204q6-4 10 2q-6-1-10 2z'
+            + P([[74, 82], [82, 84], [74, 86]]) + P([[134, 82], [126, 84], [134, 86]]), r: { burntSienna: 2, cadRed: 0.5 } },
+        { name: 'Sully’s brown fur', d: 'M142 186C140 140 160 108 194 106C230 108 246 150 238 186C222 192 200 194 182 190C164 194 150 192 142 186Z' + catHead(196, 82, 27) + fur(196, 88, 32, 26, 20, 160, 14, 0.82)
+            + 'M236 170C262 172 276 190 270 214C266 228 252 232 246 224C256 214 258 196 238 186Z' + fur(262, 206, 14, 22, -70, 110, 12, 0.78),
+          r: { burntUmber: 1, ochre: 1, white: 1 }, x: [
+          ['crease', 'M146 150l-5 3M144 166l-5 2M238 140l5 2M242 158l5 1M254 182l6 1M268 196l5-1'],
+          ['lite', Ec(196, 94, 11.5, 7.5)],
+          ['ink', catMouth(196, 82, 27)],
+        ] },
+        { name: 'Sully’s dark streaks', d: P([[189, 60], [192, 72], [194, 60]]) + P([[195, 58], [196, 72], [199, 58]]) + P([[201, 60], [200, 72], [204, 60]])
+            + 'M226 128q10 4 16 0q-6 10-16 0zM232 150q8 2 12-2q-2 10-12 2zM154 132q8 4 14 0q-6 8-14 0zM148 152q8 2 12-2q-4 8-12 2zM250 186q10 0 18 6q-10 2-18-6zM256 208q10 0 14 6q-8 2-14-6z'
+            + P([[166, 80], [174, 82], [166, 84]]) + P([[226, 80], [218, 82], [226, 84]]), r: { burntUmber: 1, black: 1 } },
+        { name: 'Sully’s white chest', d: fur(196, 122, 14, 20, 0, 360, 30, 0.93), r: { white: 5, ochre: 0.5 }, x: [
+          ['crease', 'M190 124l3 4M200 132l3 4M192 140l2 4'],
+        ] },
+        { name: 'Hank’s grumpy eyes', d: catEyes(104, 84, 28), r: { cadYellow: 1, lemon: 1 }, x: [
+          ['dark', catPupils(104, 84, 28)], ['ink', 'M88 78.6h11M109 78.6h11'],
+          ['shade', 'M88 77.6h11v3h-11zM109 77.6h11v3h-11z'],
+        ] },
+        { name: 'Sully’s happy eyes', d: catEyes(196, 82, 27), r: { sapGreen: 1, lemon: 1 }, x: [
+          ['dark', catPupils(196, 82, 27)], ['spark', Cc(187, 78, 1.2) + Cc(207.5, 78, 1.2)],
+        ] },
+        { name: 'Pink noses and ears', d: catEars(104, 84, 28) + catNose(104, 84, 28) + catEars(196, 82, 27) + catNose(196, 82, 27), r: { alizarin: 0.5, white: 3 } },
+      ],
+    },
+    {
+      id: 'longhank', title: 'Da Long Way', by: 'hank', ask: 'Biiiiiiiiiiiig stretch!', decoys: 4,
+      regions: [
+        { name: 'Sage wall', d: 'M0 0H300V240H0Z', r: { white: 4, sapGreen: 0.5, ochre: 0.5 }, x: [
+          ['lite', 'M110 90h80l50 110h-180z'],
+        ] },
+        { name: 'Sunny window', d: 'M104 12H196V88H104Z', r: { cerulean: 1, white: 3 }, x: [
+          ['lite', cloud(116, 40, 34) + cloud(156, 64, 28)],
+          ['crease', 'M104 12H196V88H104ZM150 12V88M104 50H196'], ['lite', 'M100 88H200V93H100Z'],
+        ] },
+        { name: 'Wooden floor', d: 'M0 196H300V240H0Z', r: { burntSienna: 1, rawUmber: 1, white: 1 }, x: [
+          ['crease', 'M0 214H300M60 196v18M170 196v18M270 196v18M20 214v26M120 214v26M220 214v26'],
+          ['shade', 'M30 196H270V204H30Z'],
+        ] },
+        { name: 'Tape measure', d: 'M14 222H286V232H14Z' + Cc(14, 227, 9), r: { cadYellow: 1, white: 1 }, x: [
+          ['ink', Array.from({ length: 27 }, (_, i) => `M${24 + i * 10} 222v${i % 5 ? 3 : 6}`).join('')],
+          ['dark', Cc(14, 227, 3)], ['shade', 'M14 230H286V232H14Z'],
+        ] },
+        { name: 'Navy couch', d: 'M50 92Q50 80 64 80H236Q250 80 250 92V160H50ZM30 122Q30 108 44 108H64V200H30ZM236 108H256Q270 108 270 122V200H236ZM30 150H270V200H30Z', r: { ultramarine: 1, black: 0.5, white: 1 }, x: [
+          ['lite', 'M64 80H236Q250 80 250 92V96Q248 86 236 86H64Q52 86 50 96V92Q50 80 64 80Z'],
+          ['crease', 'M150 84V150M64 112V198M236 112V198M64 176H236'],
+          ['dark', 'M36 200h8v6h-8zM256 200h8v6h-8z'],
+        ] },
+        { name: 'Plum pillow', d: 'M196 104Q194 96 202 96H234Q242 96 240 104L238 140Q238 148 230 148H204Q196 148 196 140Z', r: { alizarin: 0.5, dioxazine: 0.5, white: 2 }, x: [
+          ['crease', 'M202 104L232 140M232 104L202 140'], ['shade', 'M196 132H240V148H196Z'],
+        ] },
+        { name: 'Hank’s orange fur', d: 'M70 126C110 118 190 118 234 126C248 130 248 150 234 154C190 160 110 160 70 154C58 150 58 130 70 126Z' + catHead(48, 120, 20)
+            + P([[62, 130], [64, 141], [10, 148], [8, 141]]) + P([[64, 143], [67, 152], [12, 162], [10, 155]]) + Ec(8, 144.5, 5, 4.4) + Ec(10, 158.5, 5, 4.4)
+            + P([[236, 132], [238, 142], [290, 147], [290, 139]]) + P([[234, 145], [236, 154], [287, 164], [289, 156]]) + Ec(291, 143, 5, 4.4) + Ec(289, 160, 5, 4.4)
+            + 'M240 150C258 162 262 186 256 214C254 220 248 220 248 214C252 188 248 168 234 156Z',
+          r: { ochre: 2, cadRed: 0.5, white: 1 }, x: [
+          ['lite', Ec(48, 130, 9, 6)],
+          ['ink', catSleep(48, 120, 20)],
+          ['shade', 'M70 154C110 160 190 160 234 154C200 164 110 164 70 154Z'],
+        ] },
+        { name: 'Hank’s cream belly', d: 'M78 146C120 154 190 154 228 146C214 158 110 158 78 146Z', r: { white: 5, ochre: 0.5 }, x: [
+          ['crease', 'M100 151q5 3 10 0M140 153q5 3 10 0M180 152q5 3 10 0'],
+        ] },
+        { name: 'Hank’s many stripes', d: longStripes + P([[42, 100], [45, 110], [47, 100]]) + P([[48, 99], [49, 110], [52, 99]]) + P([[53, 100], [52, 110], [56, 100]])
+            + 'M30 144l4-6l3 1l-4 6zM42 146l4-6l3 1l-4 6zM272 140l4 6l-3 1l-4-6zM262 152l4 6l-3 1l-4-6zM250 176q6 2 8 8q-6-2-8-8zM252 196q5 2 6 8q-5-2-6-8z', r: { burntSienna: 2, cadRed: 0.5 } },
+        { name: 'Pink nose, beans and a blep', d: catEars(48, 120, 20) + catNose(48, 120, 20) + 'M46 128.6h4v3q-2 2.4-4 0z' + Cc(5, 144.5, 1.5) + Cc(7, 158.5, 1.5) + Cc(294, 143, 1.5) + Cc(292, 160, 1.5), r: { alizarin: 0.5, white: 3 } },
       ],
     },
   ];

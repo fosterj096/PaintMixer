@@ -180,7 +180,7 @@
     2: {
       justin: ['“Honestly? Perfect. I can’t see a difference.” (I can, a little.)', '“I could do better. *yawn*”', '“So close. I’d still hang it up.”'],
       hank: ['Hank sniffed it and walked away. Respectfully.', 'Hank sat next to it, not on it. Close.', 'Hank meowed once. Approval pending.'],
-      sully: ['Sully blinked twice. Two out of three blinks.', 'Sully lay down beside it. Almost on it.'],
+      sully: ['Sully blinked twice. Two out of three blinks.', 'Sully laid down beside it. Almost on it.'],
       clementine: ['Clementine flicked her tail. That means “fine”.', 'Clementine looked at it for one whole second. Progress.'],
     },
     1: {
@@ -494,7 +494,7 @@
       return play(el, [{ transform: `rotate(${tilt}deg)` }, { transform: `translate(0,${-0.92 * H}px) rotate(${tilt}deg)`, offset: 0.14 }, { transform: `translate(0,${-0.92 * H}px) rotate(${tilt}deg)`, offset: 0.86 }, { transform: `rotate(${tilt}deg)` }], 6000, `rotate(${tilt}deg)`);
     };
     const heart = setTimeout(() => {
-      const b = document.createElement('div'); b.className = 'meow'; b.textContent = 'Hank + Sully ♥';
+      const b = document.createElement('div'); b.className = 'meow'; b.textContent = 'Gay Boys ♥';
       b.style.left = x + W * 0.35 + 'px'; b.style.top = innerHeight - H - 40 + 'px'; layer().append(b); setTimeout(() => b.remove(), 1700);
     }, 1200);
     return Promise.all([one('hank', 0, 8), one('sully', W * 0.7, -8)]).then(() => clearTimeout(heart));
