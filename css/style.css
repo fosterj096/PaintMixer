@@ -320,8 +320,6 @@ body.fit .screen.on { flex: 1 1 auto; min-height: 0; }
 .cat.peek svg { animation: tilt 2.8s ease-in-out infinite; transform-origin: 50% 100%; }
 @keyframes tilt { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
 .cat.paw.flip svg, .cat.walk.flip svg { transform: scaleX(-1); }
-.cat .tail { animation: swish 1.6s ease-in-out infinite alternate; }
-@keyframes swish { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
 .cat.walk .lg { animation: step .5s ease-in-out infinite alternate; }
 .cat.walk .lg.l2 { animation-delay: -.5s; }
 @keyframes step { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
@@ -362,12 +360,50 @@ body.fit .screen.on { flex: 1 1 auto; min-height: 0; }
   .bar p.sub { display: none; }
   .tagline { display: none; }
 }
+/* ---------- Making the cats feel alive ----------
+   Every part animates around its own box (fill-box), so the same rules work
+   on any pose at any size. */
+.eyes, .ear, .hd, .breathe, .all, .kn, .point, .wiggle, .kick, .toes { transform-box: fill-box; }
+.eyes { transform-origin: center; animation: blink 4.6s infinite; }
+@keyframes blink { 0%, 90%, 97%, 100% { transform: none; } 93.5% { transform: scaleY(.08); } }
+.ear { transform-origin: 50% 100%; animation: twitch 5.5s infinite; }
+.ear.er { animation-duration: 7.3s; animation-delay: -3s; }
+@keyframes twitch { 0%, 84%, 100% { transform: none; } 87% { transform: rotate(-14deg) scaleY(.9); } 90% { transform: rotate(8deg); } 93% { transform: none; } }
+.hd { transform-origin: 50% 88%; animation: headtilt 5s ease-in-out infinite; }
+@keyframes headtilt { 0%, 100% { transform: none; } 25% { transform: rotate(-7deg); } 55% { transform: rotate(5deg) translateY(-1px); } 75% { transform: rotate(-2deg); } }
+.breathe { transform-origin: 50% 100%; animation: breathe 2.8s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.025, 1.045); } }
+.kn { transform-origin: 50% 100%; animation: knead .9s ease-in-out infinite alternate; }
+.kn.k2 { animation-delay: -.9s; }
+@keyframes knead { from { transform: translateY(0); } to { transform: translateY(-4px) scale(1.06, .92); } }
+.sit .kn, .tcat .kn { animation-duration: 1.6s; }
+.cat.walk .bounce { animation: wbob .25s ease-in-out infinite alternate; }
+.cat.walk.fast .bounce { animation-duration: .11s; }
+@keyframes wbob { to { transform: translateY(-3px); } }
+.cat.walk .hd { animation-duration: 1.4s; }
+.cat .tail, .tcat .tail { animation: swish 1.8s cubic-bezier(.45,0,.55,1) infinite alternate; }
+@keyframes swish { 0% { transform: rotate(-9deg); } 60% { transform: rotate(7deg); } 100% { transform: rotate(12deg) scaleY(.96); } }
+.cat.paw .toes { transform-origin: 30% 50%; animation: wiggletoes .3s ease-in-out infinite alternate; }
+@keyframes wiggletoes { to { transform: scale(1.08, .9) rotate(4deg); } }
+.tcat .wiggle { transform-origin: 50% 70%; animation: wiggle .45s ease-in-out infinite alternate; }
+.tcat .kick { transform-origin: 90% 40%; animation: wiggle .9s ease-in-out infinite alternate-reverse; }
+@keyframes wiggle { from { transform: rotate(-3deg); } to { transform: rotate(3deg) translateY(-2px); } }
+.guy .point { transform-origin: 0% 100%; animation: jab .35s ease-in-out infinite alternate; }
+@keyframes jab { to { transform: rotate(-9deg) translate(2px, -2px); } }
+.all { transform-origin: 50% 100%; }
+.boop .all { animation: hop .55s cubic-bezier(.3,1.5,.6,1); }
+@keyframes hop { 0% { transform: scale(1.12, .84); } 40% { transform: translateY(-16%) scale(.92, 1.1); } 70% { transform: scale(1.06, .94); } 100% { transform: none; } }
+.heart { position: absolute; pointer-events: none; color: #ff7a94; font: 900 20px/1 var(--font); text-shadow: 0 2px 0 rgba(0,0,0,.35); animation: heart 1.2s ease-out both; }
+@keyframes heart { from { transform: translate(0, 0) scale(.4); opacity: 0; } 20% { opacity: 1; transform: translate(0, -10px) scale(1.1); } to { transform: translate(var(--dx), -70px) scale(.8); opacity: 0; } }
+.cat.party { pointer-events: none; transform-origin: 50% 50%; }
+.cat.confetti { filter: none; border-radius: 2px; }
+.cat.dance .tail { animation-duration: .5s; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .cat.walk.fast .lg { animation-duration: .22s; }
 .cat.walk.fast .lg.l2 { animation-delay: -.22s; }
 .tcat { cursor: pointer; }
-.tcat .tail { animation: swish 1.6s ease-in-out infinite alternate; }
 .tcat .swat { animation: batbat .45s ease-in-out infinite alternate; }
 @keyframes batbat { from { transform: rotate(-14deg); } to { transform: rotate(12deg); } }

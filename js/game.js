@@ -27,10 +27,9 @@
   const starsOf = (ci, ri) => (save.stars[CH[ci].id] || [])[ri] || 0;
   const chapterStars = (ci) => CH[ci].regions.reduce((n, _, ri) => n + starsOf(ci, ri), 0);
   const chapterDone = (ci) => CH[ci].regions.every((_, ri) => starsOf(ci, ri) > 0);
-  const chapterStarted = (ci) => CH[ci].regions.some((_, ri) => starsOf(ci, ri) > 0);
-  const chapterOpen = (ci) => ci === 0 || chapterDone(ci - 1) || chapterStarted(ci);
+  const chapterOpen = () => true; // every commission is open from the start
   const nextRegion = (ci) => { const i = CH[ci].regions.findIndex((_, ri) => !starsOf(ci, ri)); return i < 0 ? 0 : i; };
-  const lightOpen = () => chapterDone(0);
+  const lightOpen = () => true;
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
   // ---------- Colour helpers ----------
@@ -67,7 +66,7 @@
       if (ri === opts.cur) return `<path class="region cur" d="${reg.d}"/>`;
       if (ri === opts.fresh) return `<path d="${reg.d}" fill="${grime(hex)}"/><path class="region fresh" d="${reg.d}" fill="${hex}"/>${deco(reg)}`;
       if (done) return `<path class="region" data-ri="${ri}" d="${reg.d}" fill="${hex}"/>${deco(reg)}`;
-      return `<path d="${reg.d}" fill="${grime(hex)}"/>${deco(reg)}<path d="${reg.d}" fill="url(#cracks)"/>`;
+      return `<path d="${reg.d}" fill="${grime(hex)}"/>${deco(reg)}<path${opts.pick ? ` data-ri="${ri}"` : ''} d="${reg.d}" fill="url(#cracks)"/>`;
     }).join('');
   }
 
@@ -183,7 +182,7 @@
     const svg = $('play-painting');
     svg.classList.toggle('tap', S.mode === 'studio');
     if (S.mode === 'studio') svg.innerHTML = paintingSVG(S.ci, { full: true, tap: true, custom: S.fills, splash });
-    else if (S.mode === 'restore') svg.innerHTML = paintingSVG(S.ci, { cur: S.ri });
+    else if (S.mode === 'restore') svg.innerHTML = paintingSVG(S.ci, { cur: S.ri, pick: true });
   }
 
   function updateMix() {
@@ -311,7 +310,8 @@
       saveFills(); drawEasel(ri); updateMix();
     } else if (S.mode === 'restore' && ri !== S.ri) {
       startRestore(S.ci, ri);
-      toast(`Replaying ${CH[S.ci].regions[ri].name.toLowerCase()} (best so far ${starsOf(S.ci, ri)}★)`);
+      const best = starsOf(S.ci, ri);
+      toast(best ? `Replaying ${CH[S.ci].regions[ri].name.toLowerCase()} (best so far ${best}★)` : `Now restoring ${CH[S.ci].regions[ri].name.toLowerCase()}`);
     }
   });
   $('chapter-list').addEventListener('click', (e) => {
@@ -365,8 +365,9 @@
 
   function chapterComplete(ci) {
     const ch = CH[ci];
-    const unlock = ci + 1 < CH.length ? `<p class="note">New commission unlocked: ${CH[ci + 1].title}.</p>` : '<p class="note">Every commission is restored. You can replay any patch for more stars.</p>';
-    const light = ci === 0 ? '<p class="note">Shifting Light is now open on the title screen.</p>' : '';
+    const left = CH.filter((_, i) => !chapterDone(i)).length;
+    const unlock = left ? `<p class="note">${left} more commission${left > 1 ? 's' : ''} still waiting to be restored.</p>` : '<p class="note">Every commission is restored. You can replay any patch for more stars.</p>';
+    const light = '';
     const cr = PM.critic('done', ch.by);
     openDialog(`<h2>Commission complete</h2>
       ${PM.soyjaks(`<div class="frame"><svg viewBox="0 0 300 240">${paintingSVG(ci, { full: true })}</svg></div>`)}

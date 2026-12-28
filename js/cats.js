@@ -11,8 +11,8 @@
 
   // ---------- The cats ----------
   const CATS = {
-    hank: { name: 'Hank', fur: '#ec9447', dark: '#b65f25', light: '#fde7cb', eye: '#f2c12e', nose: '#e8877c', inner: '#f4b5a4', long: false, stripes: true },
-    sully: { name: 'Sully', fur: '#a87f57', dark: '#5a3d25', light: '#f2e3ca', eye: '#c4d14a', nose: '#c98275', inner: '#e6b6a1', long: true, stripes: true },
+    hank: { name: 'Hank', fur: '#ec9447', dark: '#b65f25', light: '#fde7cb', eye: '#f2c12e', nose: '#e8877c', inner: '#f4b5a4', long: false, stripes: true, chunky: true },
+    sully: { name: 'Sully', fur: '#a87f57', dark: '#5a3d25', light: '#f2e3ca', eye: '#c4d14a', nose: '#c98275', inner: '#e6b6a1', long: true, stripes: true, bigTail: true },
     clementine: { name: 'Clementine', fur: '#8e98a7', dark: '#6c7584', light: '#d6dce5', eye: '#95d84f', nose: '#6e7280', inner: '#c6abb4', long: true, stripes: false },
   };
   const CAT_IDS = Object.keys(CATS);
@@ -27,103 +27,132 @@
     return s + 'Z';
   }
 
-  // A cat's head, drawn around (50, 38) and about 60 wide.
-  function head(c) {
+  // A cat's head, drawn around (50, 38) and about 60 wide. Ears, eyes and the
+  // whole head are separate groups so CSS can twitch, blink and tilt them.
+  // mood: 'soy' (wide eyes, mouth hanging open) or 'meh' (half-lidded, ears flat).
+  function head(c, mood) {
     const st = `stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"`;
-    let s = '';
-    s += `<path d="M23 32L27 5L46 19ZM77 32L73 5L54 19Z" fill="${c.fur}" ${st}/>`;
-    s += `<path d="M28 26L30 12L40 20ZM72 26L70 12L60 20Z" fill="${c.inner}"/>`;
-    if (c.long) {
-      s += `<path d="M30 13l-4-7M31 16l-6-3M70 13l4-7M69 16l6-3" stroke="${c.light}" stroke-width="1.4" stroke-linecap="round"/>`;
-      s += `<path d="${fluff(50, 42, 35, 29, 160, 380, 22)}" fill="${c.fur}" ${st}/>`;
-    }
+    const ear = (side, outer, inner, tuft) => {
+      const flat = mood === 'meh' ? ` transform="rotate(${side === 'l' ? -38 : 38} ${side === 'l' ? 34 : 66} 28)"` : '';
+      return `<g${flat}><g class="ear e${side}"><path d="${outer}" fill="${c.fur}" ${st}/><path d="${inner}" fill="${c.inner}"/>${c.long ? `<path d="${tuft}" stroke="${c.light}" stroke-width="1.4" stroke-linecap="round"/>` : ''}</g></g>`;
+    };
+    let s = '<g class="hd">';
+    s += ear('l', 'M23 32L27 5L46 19Z', 'M28 26L30 12L40 20Z', 'M30 13l-4-7M31 16l-6-3');
+    s += ear('r', 'M77 32L73 5L54 19Z', 'M72 26L70 12L60 20Z', 'M70 13l4-7M69 16l6-3');
+    if (c.long) s += `<path d="${fluff(50, 42, 35, 29, 160, 380, 22)}" fill="${c.fur}" ${st}/>`;
     s += `<ellipse cx="50" cy="38" rx="28" ry="24" fill="${c.fur}" stroke="${c.long ? c.dark : OL}" stroke-width="${c.long ? 1 : 1.6}"/>`;
     if (c.long && !c.stripes) s += `<path d="M38 20q12-7 24 0q-12 4-24 0z" fill="${c.light}" opacity=".5"/>`;
     if (c.stripes) s += `<path d="M44 17l2 8M50 15v10M56 17l-2 8M23 35l8 1.5M23 41l8-1M77 35l-8 1.5M77 41l-8-1" stroke="${c.dark}" stroke-width="2.2" stroke-linecap="round"/>`;
     s += `<ellipse cx="50" cy="48" rx="10.5" ry="7.5" fill="${c.light}"/>`;
-    for (const x of [39, 61]) {
-      s += `<ellipse cx="${x}" cy="37" rx="5.4" ry="6" fill="${c.eye}" stroke="${OL}" stroke-width="1.2"/>`;
-      s += `<ellipse cx="${x}" cy="37.4" rx="1.8" ry="4.4" fill="#1a1008"/><circle cx="${x + 1.7}" cy="34.8" r="1.4" fill="#fff"/>`;
+    s += `<ellipse cx="31" cy="47" rx="5" ry="3" fill="#ff8fa3" opacity=".45"/><ellipse cx="69" cy="47" rx="5" ry="3" fill="#ff8fa3" opacity=".45"/>`;
+    if (mood === 'soy') {
+      for (const x of [38, 62]) s += `<circle cx="${x}" cy="35" r="8" fill="#fff" stroke="${OL}" stroke-width="1.3"/><circle cx="${x + 1}" cy="35" r="2.6" fill="#1a1008"/>`;
+      s += `<path d="M30 23q8-6 15-1M55 22q7-5 15 1" fill="none" stroke="${OL}" stroke-width="1.8" stroke-linecap="round"/>`;
+    } else {
+      const d = rand(3.6, 6.5).toFixed(2), off = rand(0, 6).toFixed(2);
+      s += `<g class="eyes" style="animation-duration:${d}s;animation-delay:-${off}s">`;
+      for (const x of [39, 61]) {
+        s += `<ellipse cx="${x}" cy="37" rx="5.8" ry="6.4" fill="${c.eye}" stroke="${OL}" stroke-width="1.2"/>`;
+        s += `<ellipse cx="${x}" cy="37.6" rx="2.4" ry="4.6" fill="#1a1008"/><circle cx="${x + 1.8}" cy="34.6" r="1.7" fill="#fff"/><circle cx="${x - 1.9}" cy="40" r=".8" fill="#fff"/>`;
+      }
+      s += '</g>';
+      if (mood === 'meh') s += `<path d="M32.5 37.5a6.5 6.5 0 0 1 13 0ZM54.5 37.5a6.5 6.5 0 0 1 13 0Z" fill="${c.fur}" stroke="${OL}" stroke-width="1.2"/>`;
     }
     s += `<path d="M46.5 44h7l-3.5 4z" fill="${c.nose}" stroke="${OL}" stroke-width="1"/>`;
-    s += `<path d="M50 48v2.5M50 50.5q-3 3-6 1M50 50.5q3 3 6 1" fill="none" stroke="${OL}" stroke-width="1.2" stroke-linecap="round"/>`;
+    if (mood === 'soy') s += `<path d="${E(50, 55, 7.5, 8)}" fill="#4a1616" stroke="${OL}" stroke-width="1.3"/><path d="M44.5 59q5.5-5 11 0q-2.5 3.5-5.5 3.5t-5.5-3.5z" fill="#e46c7c"/><path d="M45.5 48.5h9v2.6h-9z" fill="#fff"/>`;
+    else if (mood === 'meh') s += `<path d="M50 48v2.5M45 52h10" fill="none" stroke="${OL}" stroke-width="1.2" stroke-linecap="round"/>`;
+    else s += `<path d="M50 48v2.5M50 50.5q-3 3-6 1M50 50.5q3 3 6 1" fill="none" stroke="${OL}" stroke-width="1.2" stroke-linecap="round"/>`;
     s += `<path d="M38 47l-17-2M38 50l-17 2M62 47l17-2M62 50l17 2" stroke="${c.long ? '#fff' : OL}" stroke-opacity=".75" stroke-width=".9" stroke-linecap="round"/>`;
-    return s;
+    return s + '</g>';
   }
 
   const paw = (c, x, y) => `<path d="${E(x, y, 10, 7)}" fill="${c.long ? c.light : c.fur}" stroke="${OL}" stroke-width="1.6"/><path d="M${x - 4} ${y - 4}v4M${x} ${y - 5}v5M${x + 4} ${y - 4}v4" stroke="${OL}" stroke-width=".9" stroke-linecap="round"/>`;
 
+  // A thick tail stroke with an outline, and a fluffy tip for the long-haired cats.
+  function tail(c, d, tw, tip) {
+    let s = `<path d="${d}" fill="none" stroke="${OL}" stroke-width="${tw + 3.5}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c.fur}" stroke-width="${tw}" stroke-linecap="round"/>`;
+    if (c.long && tip) s += `<path d="${fluff(tip[0], tip[1], tw * 0.62, tw * 0.5, 0, 360, 14, 0.62)}" fill="${c.fur}" stroke="${OL}" stroke-width="1.3"/>`;
+    return s;
+  }
+  const tw = (c, n) => (c.bigTail ? n + 9 : c.long ? n + 4 : n);
+  const wrap = (vb, body) => `<svg viewBox="${vb}" aria-hidden="true"><g class="all">${body}</g></svg>`;
+
+  // The sitting body (feet at the bottom of a 112-high box), shared by sit, perch and soy.
+  function sitBody(c) {
+    const st = `stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"`;
+    let s = `<path d="M28 108C22 84 30 62 50 60C70 62 78 84 72 108Z" fill="${c.fur}" ${st}/>`;
+    s += c.long ? `<path d="${fluff(50, 72, 13, 18, 10, 170, 18, 0.9)}" fill="${c.light}"/>` : `<ellipse cx="50" cy="80" rx="10" ry="15" fill="${c.light}"/>`;
+    if (c.stripes) s += `<path d="M30 82q6 2 8 8M70 82q-6 2-8 8M29 96q6 1 8 6M71 96q-6 1-8 6" stroke="${c.dark}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+    return s + `<path d="M42 90v15M58 90v15" stroke="${OL}" stroke-width="1.2" stroke-linecap="round"/>`;
+  }
+
   // Poses: head (avatar), peek (head and paws over an edge), sit (whole cat),
-  // paw (a long arm reaching in from the left), walk (side view, facing right).
-  function catSVG(id, pose) {
+  // perch (sitting with the tail hanging down), climb (clinging on, one arm
+  // swatting), paw (a long arm reaching in), walk (side view, facing right),
+  // soy (sitting up, pointing at something with its mouth hanging open).
+  function catSVG(id, pose, mood) {
     const c = CATS[id];
     const st = `stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"`;
-    if (pose === 'head') return `<svg viewBox="12 0 76 ${c.long ? 74 : 64}" aria-hidden="true">${head(c)}</svg>`;
+    if (pose === 'head') return `<svg viewBox="12 0 76 ${c.long ? 74 : 64}" aria-hidden="true">${head(c, mood)}</svg>`;
     if (pose === 'peek') {
-      return `<svg viewBox="0 0 100 78" aria-hidden="true"><path d="M27 78C27 60 36 54 50 54C64 54 73 60 73 78Z" fill="${c.fur}" ${st}/>${head(c)}${paw(c, 33, 70)}${paw(c, 67, 70)}</svg>`;
+      return wrap('0 0 100 78', `<path d="M27 78C27 60 36 54 50 54C64 54 73 60 73 78Z" fill="${c.fur}" ${st}/>${head(c, mood)}<g class="kn">${paw(c, 33, 70)}</g><g class="kn k2">${paw(c, 67, 70)}</g>`);
     }
     if (pose === 'sit') {
-      const tw = c.long ? 14 : 10;
-      let s = `<svg viewBox="0 0 112 112" aria-hidden="true"><g class="tail" style="transform-origin:68px 104px">`;
-      s += `<path d="M66 104C96 108 104 86 96 68" fill="none" stroke="${OL}" stroke-width="${tw + 3.5}" stroke-linecap="round"/>`;
-      s += `<path d="M66 104C96 108 104 86 96 68" fill="none" stroke="${c.fur}" stroke-width="${tw}" stroke-linecap="round"/>`;
-      if (c.stripes) s += `<path d="M84 104l4-6M94 94l5-3M98 82l5 0" stroke="${c.dark}" stroke-width="2.4" stroke-linecap="round"/>`;
+      let s = `<g class="tail" style="transform-origin:68px 104px">${tail(c, 'M66 104C96 108 104 86 96 68', tw(c, 10), [96, 68])}`;
+      if (c.stripes && !c.bigTail) s += `<path d="M84 104l4-6M94 94l5-3M98 82l5 0" stroke="${c.dark}" stroke-width="2.4" stroke-linecap="round"/>`;
       s += '</g>';
-      s += `<path d="M28 108C22 84 30 62 50 60C70 62 78 84 72 108Z" fill="${c.fur}" ${st}/>`;
-      s += c.long ? `<path d="${fluff(50, 70, 14, 20, 20, 160, 10, 0.75)}" fill="${c.light}"/>` : `<ellipse cx="50" cy="80" rx="10" ry="15" fill="${c.light}"/>`;
-      if (c.stripes) s += `<path d="M30 82q6 2 8 8M70 82q-6 2-8 8M29 96q6 1 8 6M71 96q-6 1-8 6" stroke="${c.dark}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
-      s += `<path d="M42 90v15M58 90v15" stroke="${OL}" stroke-width="1.2" stroke-linecap="round"/>`;
-      s += paw(c, 42, 106) + paw(c, 58, 106);
-      return s + `<g transform="translate(0 2)">${head(c)}</g></svg>`;
+      s += `<g class="breathe">${sitBody(c)}<g class="kn">${paw(c, 42, 106)}</g><g class="kn k2">${paw(c, 58, 106)}</g><g transform="translate(0 2)">${head(c, mood)}</g></g>`;
+      return wrap('0 0 112 112', s);
     }
     if (pose === 'perch') {
-      const tw = c.bigTail ? 20 : c.long ? 14 : 10, t = 'M64 104C84 114 86 150 80 196';
-      let s = `<svg viewBox="0 0 112 200" aria-hidden="true"><g class="tail" style="transform-origin:64px 104px">`;
-      s += `<path d="${t}" fill="none" stroke="${OL}" stroke-width="${tw + 3.5}" stroke-linecap="round"/><path d="${t}" fill="none" stroke="${c.fur}" stroke-width="${tw}" stroke-linecap="round"/>`;
-      if (c.long) s += `<path d="${fluff(80, 194, 9, 7, 0, 180, 8, 0.6)}" fill="${c.fur}" stroke="${OL}" stroke-width="1.3"/>`;
-      s += '</g>';
-      s += `<path d="M28 108C22 84 30 62 50 60C70 62 78 84 72 108Z" fill="${c.fur}" ${st}/>`;
-      s += c.long ? `<path d="${fluff(50, 72, 13, 18, 10, 170, 18, 0.9)}" fill="${c.light}"/>` : `<ellipse cx="50" cy="80" rx="10" ry="15" fill="${c.light}"/>`;
-      s += `<path d="M42 90v15M58 90v15" stroke="${OL}" stroke-width="1.2" stroke-linecap="round"/>` + paw(c, 42, 106) + paw(c, 58, 106);
-      return s + `<g transform="translate(0 2)">${head(c)}</g></svg>`;
+      let s = `<g class="tail" style="transform-origin:64px 104px">${tail(c, 'M64 104C84 114 86 150 80 196', tw(c, 10), [80, 194])}</g>`;
+      s += `<g class="breathe">${sitBody(c)}${paw(c, 42, 106)}${paw(c, 58, 106)}<g transform="translate(0 2)">${head(c, mood)}</g></g>`;
+      return wrap('0 0 112 200', s);
+    }
+    if (pose === 'soy') {
+      const leg = (d) => `<path d="${d}" stroke="${OL}" stroke-width="12" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${c.fur}" stroke-width="8.5" stroke-linecap="round" fill="none"/>`;
+      let s = `<g transform="translate(-2 33) scale(1.12)"><g class="tail" style="transform-origin:34px 104px">${tail(c, 'M36 104C6 108 0 84 10 64', tw(c, 10), [10, 64])}</g>`;
+      s += sitBody(c) + paw(c, 42, 106) + paw(c, 58, 106);
+      s += `<g transform="translate(0 2)">${head(c, mood || 'soy')}</g>`;
+      s += `<g class="point">${leg('M66 78L100 44')}<path d="${E(103, 40, 7.5, 6.5)}" fill="${c.long ? c.light : c.fur}" ${st}/><path d="M106 34l5-6" stroke="${OL}" stroke-width="6.5" stroke-linecap="round"/><path d="M106 34l5-6" stroke="${c.long ? c.light : c.fur}" stroke-width="3.5" stroke-linecap="round"/></g></g>`;
+      return wrap('0 0 132 160', s);
     }
     if (pose === 'climb') {
       const leg = (d) => `<path d="${d}" stroke="${OL}" stroke-width="11" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${c.fur}" stroke-width="8" stroke-linecap="round" fill="none"/>`;
       const pad = (x, y) => `<path d="${E(x, y, 6, 5)}" fill="${c.fur}" ${st}/>`;
-      let s = `<svg viewBox="0 0 90 170" aria-hidden="true"><g class="tail" style="transform-origin:50px 130px">`;
+      let s = `<g class="tail" style="transform-origin:50px 130px">`;
       s += `<path d="M50 130C64 146 56 160 68 168" fill="none" stroke="${OL}" stroke-width="13" stroke-linecap="round"/><path d="M50 130C64 146 56 160 68 168" fill="none" stroke="${c.fur}" stroke-width="9.5" stroke-linecap="round"/></g>`;
-      s += leg('M40 126L14 132') + leg('M44 140L16 152') + pad(11, 132) + pad(13, 152);
-      s += `<path d="${E(50, 104, c.chunky ? 25 : 21, 36)}" fill="${c.fur}" ${st}/>`;
+      s += `<g class="kick">${leg('M40 126L14 132') + leg('M44 140L16 152') + pad(11, 132) + pad(13, 152)}</g>`;
+      s += `<g class="wiggle"><path d="${E(50, 104, c.chunky ? 25 : 21, 36)}" fill="${c.fur}" ${st}/>`;
       if (c.stripes) s += `<path d="M30 92q20 6 40 0M27 106q23 6 46 0M30 120q20 6 40 0" stroke="${c.dark}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
       s += leg('M36 82L12 90') + pad(9, 90);
       s += `<g class="swat" style="transform-origin:36px 68px">${leg('M36 68L16 10')}<path d="${E(15, 7, 7, 6)}" fill="${c.fur}" ${st}/><path d="${E(15, 8, 2.5, 2.5)}${E(10, 3, 1.4, 1.4)}${E(15, 1.5, 1.4, 1.4)}${E(20, 3, 1.4, 1.4)}" fill="${c.inner}"/></g>`;
-      return s + `<g transform="translate(20 20) scale(.7)">${head(c)}</g></svg>`;
+      return wrap('0 0 90 170', s + `<g transform="translate(20 20) scale(.7)">${head(c, mood)}</g></g>`);
     }
     if (pose === 'paw') {
       let s = `<svg viewBox="0 0 400 44" aria-hidden="true" preserveAspectRatio="xMaxYMid meet">`;
       s += `<path d="M0 8H368a14 14 0 0 1 0 28H0Z" fill="${c.fur}" ${st}/>`;
       if (c.long) s += `<path d="M300 8l6-6 6 6 6-6 6 6 6-6 6 6M300 36l6 6 6-6 6 6 6-6 6 6 6-6" fill="${c.fur}" ${st}/>`;
       if (c.stripes) s += `<path d="M334 9l-6 26M306 9l-6 26M278 9l-6 26M250 9l-6 26" stroke="${c.dark}" stroke-width="3" stroke-linecap="round"/>`;
-      s += `<path d="${E(380, 22, 17, 15)}" fill="${c.long ? c.light : c.fur}" ${st}/>`;
-      s += `<path d="${E(376, 22, 5, 6)}${E(389, 12, 3, 3)}${E(393, 22, 3, 3)}${E(389, 32, 3, 3)}" fill="${c.inner}"/>`;
+      s += `<g class="toes"><path d="${E(380, 22, 17, 15)}" fill="${c.long ? c.light : c.fur}" ${st}/>`;
+      s += `<path d="${E(376, 22, 5, 6)}${E(389, 12, 3, 3)}${E(393, 22, 3, 3)}${E(389, 32, 3, 3)}" fill="${c.inner}"/></g>`;
       return s + '</svg>';
     }
     if (pose === 'walk') {
-      const tw = c.long ? 13 : 9;
       const leg = (x, cls) => `<g class="lg ${cls}" style="transform-origin:${x}px 60px"><path d="M${x} 58v32" stroke="${OL}" stroke-width="11" stroke-linecap="round"/><path d="M${x} 58v32" stroke="${c.fur}" stroke-width="7.5" stroke-linecap="round"/></g>`;
-      let s = `<svg viewBox="0 0 150 100" aria-hidden="true"><g class="tail" style="transform-origin:34px 50px">`;
-      s += `<path d="M36 50C16 46 10 26 18 10" fill="none" stroke="${OL}" stroke-width="${tw + 3.5}" stroke-linecap="round"/><path d="M36 50C16 46 10 26 18 10" fill="none" stroke="${c.fur}" stroke-width="${tw}" stroke-linecap="round"/></g>`;
+      let s = `<g class="tail" style="transform-origin:34px 50px">${tail(c, 'M36 50C16 46 10 26 18 10', tw(c, 9), [18, 10])}</g>`;
       s += leg(44, 'l1') + leg(100, 'l2');
-      s += `<path d="${E(72, 56, 38, 18)}" fill="${c.fur}" ${st}/>`;
+      s += `<g class="bounce"><path d="${E(72, 56, 38, 18)}" fill="${c.fur}" ${st}/>`;
       if (c.long) s += `<path d="M40 64l5 8 5-6 5 8 5-6 5 8 5-6 5 8 5-6 5 8 5-6 5 6" fill="${c.fur}" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/>`;
       if (c.stripes) s += `<path d="M58 40q4 10 0 20M72 38q4 11 0 22M86 40q4 10 0 20" stroke="${c.dark}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-      s += leg(54, 'l2') + leg(92, 'l1');
-      s += `<path d="M104 30l1-16 10 9zM118 24l9-11 2 15z" fill="${c.fur}" ${st}/><path d="M106 26l1-8 5 5z" fill="${c.inner}"/>`;
+      s += `</g>` + leg(54, 'l2') + leg(92, 'l1');
+      s += `<g class="bounce"><g class="hd"><path d="M104 30l1-16 10 9zM118 24l9-11 2 15z" fill="${c.fur}" ${st}/><path d="M106 26l1-8 5 5z" fill="${c.inner}"/>`;
       s += `<circle cx="114" cy="40" r="16" fill="${c.fur}" ${st}/>`;
       if (c.stripes) s += `<path d="M110 26l1 6M116 25v6" stroke="${c.dark}" stroke-width="2" stroke-linecap="round"/>`;
-      s += `<ellipse cx="124" cy="46" rx="7" ry="5" fill="${c.light}"/><ellipse cx="119" cy="38" rx="2.6" ry="3.4" fill="${c.eye}" stroke="${OL}" stroke-width="1"/><ellipse cx="119.6" cy="38.2" rx=".9" ry="2.6" fill="#1a1008"/>`;
-      s += `<path d="M128 43l3 0-1.5 2.4z" fill="${c.nose}"/><path d="M126 47l14-1M126 49l13 2" stroke="${OL}" stroke-opacity=".6" stroke-width=".8"/>`;
-      return s + '</svg>';
+      s += `<ellipse cx="124" cy="46" rx="7" ry="5" fill="${c.light}"/><ellipse cx="117" cy="46" rx="3.5" ry="2" fill="#ff8fa3" opacity=".45"/>`;
+      s += `<g class="eyes" style="animation-duration:${rand(3.5, 5).toFixed(2)}s"><ellipse cx="119" cy="38" rx="3" ry="3.8" fill="${c.eye}" stroke="${OL}" stroke-width="1"/><ellipse cx="119.8" cy="38.3" rx="1.1" ry="2.8" fill="#1a1008"/><circle cx="120.6" cy="36.6" r=".9" fill="#fff"/></g>`;
+      s += `<path d="M128 43l3 0-1.5 2.4z" fill="${c.nose}"/><path d="M126 47l14-1M126 49l13 2" stroke="${OL}" stroke-opacity=".6" stroke-width=".8"/></g></g>`;
+      return wrap('0 0 150 100', s);
     }
     return '';
   }
@@ -172,9 +201,10 @@
   const criticHTML = (c) => `<div class="critic">${avatar(c.who)}<div><b>${c.name}</b><p>${c.text}</p></div></div>`;
 
   // ---------- The excited guys (a perfect match) ----------
-  function guy(variant) {
+  // Four of them: 0 glasses and stubble, 1 big hair and beard, 2 beanie, 3 bald with a huge beard.
+  function guy(v) {
     const k = `stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
-    const skin = '#f4d3b6', shirt = variant ? '#79b97c' : '#6d90c9';
+    const skin = ['#f4d3b6', '#f4d3b6', '#e9bf98', '#f6dcc4'][v], shirt = ['#6d90c9', '#79b97c', '#e8b23a', '#9a6fc4'][v];
     let s = `<svg viewBox="0 0 132 160" aria-hidden="true">`;
     s += `<path d="M14 160C14 124 30 108 58 106C86 108 100 124 102 160Z" fill="${shirt}" ${k}/>`;
     s += `<path d="M46 92h22v18h-22z" fill="${skin}" ${k}/>`;
@@ -183,31 +213,139 @@
     s += `<circle cx="116" cy="85" r="8.5" fill="${skin}" ${k}/>`;
     s += `<path d="${E(29, 58, 6, 9)}" fill="${skin}" ${k}/>`;
     s += `<path d="M26 52C24 22 44 6 64 8C86 10 98 28 96 54C95 76 84 96 62 98C40 98 28 80 26 52Z" fill="${skin}" ${k}/>`;
-    if (variant) {
+    if (v === 1) {
       s += `<path d="M24 48C16 20 40 -2 66 4C92 6 104 26 98 48C94 34 86 28 78 31C72 19 56 19 48 28C40 25 30 34 24 48Z" fill="#3d2a1c" ${k}/>`;
       s += `<path d="M34 72C38 92 50 100 62 100C78 100 90 88 93 70C88 80 82 84 76 84L50 84C44 84 38 80 34 72Z" fill="#5a3e28" ${k}/>`;
+    } else if (v === 3) {
+      s += `<path d="M44 16q10-6 22-2" stroke="#fff" stroke-opacity=".8" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+      s += `<path d="M28 62C30 100 44 122 62 124C82 122 96 98 96 60C90 74 84 80 76 80C70 92 54 92 46 80C38 80 32 74 28 62Z" fill="#a8562a" ${k}/>`;
     } else {
-      s += `<path d="M48 16q10-5 20 0" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M58 8q2-7 7-7M66 9q5-5 9-3M52 10q-1-6 2-9" ${k} fill="none" stroke-width="2"/>`;
-      s += `<path d="M30 64C33 90 46 104 62 104C80 104 93 88 95 62C89 74 83 79 76 79C70 92 54 92 46 79C40 79 34 74 30 64Z" fill="#6b4a2e" ${k}/>`;
-      s += `<path d="M50 24q12-4 24 0" stroke="#1b1b1b" stroke-opacity=".35" stroke-width="2" fill="none"/>`;
+      if (v === 2) s += `<path d="M24 44C22 14 42 0 62 2C84 2 100 18 98 44Z" fill="#d9534f" ${k}/><path d="M22 46h78v-10H22z" fill="#b33c39" ${k}/><circle cx="62" cy="0" r="7" fill="#fff" ${k}/>`;
+      else s += `<path d="M48 16q10-5 20 0" stroke="#fff" stroke-opacity=".7" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M58 8q2-7 7-7M66 9q5-5 9-3M52 10q-1-6 2-9" ${k} fill="none" stroke-width="2"/>`;
+      s += `<path d="M30 64C33 90 46 104 62 104C80 104 93 88 95 62C89 74 83 79 76 79C70 92 54 92 46 79C40 79 34 74 30 64Z" fill="${v === 2 ? '#2e2018' : '#6b4a2e'}" ${k}/>`;
+      if (!v) s += `<path d="M50 24q12-4 24 0" stroke="#1b1b1b" stroke-opacity=".35" stroke-width="2" fill="none"/>`;
     }
-    const mo = variant ? [64, 74, 12, 17] : [63, 76, 11, 14];
+    const mo = v === 1 ? [64, 74, 12, 17] : v === 3 ? [63, 77, 12, 15] : [63, 76, 11, 14];
     s += `<path d="${E(mo[0], mo[1], mo[2], mo[3])}" fill="#4a1616" ${k}/>`;
     s += `<path d="M${mo[0] - 8} ${mo[1] + mo[3] - 7}q8-7 16 0q-3 6-8 6t-8-6z" fill="#e46c7c"/>`;
     s += `<path d="M${mo[0] - 8} ${mo[1] - mo[3] + 3}h16v4.5h-16z" fill="#fff"/>`;
     s += `<path d="M68 50q7 8 1 13" ${k} fill="none" stroke-width="2.4"/>`;
-    const g = variant ? 11 : 9.5;
+    const g = v === 1 ? 11 : v === 3 ? 12.5 : 9.5;
     s += `<circle cx="52" cy="44" r="${g}" fill="#fff" fill-opacity=".25" ${k} stroke-width="2.6"/><circle cx="79" cy="42" r="${g}" fill="#fff" fill-opacity=".25" ${k} stroke-width="2.6"/>`;
     s += `<path d="M${52 + g} 43h${27 - 2 * g}M${52 - g} 45l-10 5" ${k} fill="none" stroke-width="2.4"/>`;
     s += `<circle cx="54" cy="45" r="2.2" fill="#1b1b1b"/><circle cx="81" cy="43" r="2.2" fill="#1b1b1b"/>`;
-    s += `<path d="M42 27q9-7 18-2M70 24q9-6 16 0" ${k} fill="none"/>`;
+    s += `<path d="${v === 2 ? 'M42 32q9-6 18-2M70 30q9-6 16 0' : 'M42 27q9-7 18-2M70 24q9-6 16 0'}" ${k} fill="none"/>`;
     return s + '</svg>';
   }
-  // Two guys pointing in from both sides at whatever goes in the middle.
-  const soyjaks = (middle) => `<div class="soy" aria-label="Two guys pointing at it, amazed">
-    <div class="guy g1">${guy(0)}<span class="yell">WOAH</span></div>
+
+  // ---------- 3-star celebrations ----------
+  // Each perfect match gets the next one in this list: who points in from the
+  // left and right, what they yell, and sometimes something silly across the
+  // whole screen as well.
+  const GY = (v) => guy(v), K = (id, mood) => catSVG(id, 'soy', mood);
+  const PARTIES = [
+    { l: GY(0), r: GY(1), yl: 'WOAH', yr: 'NO WAY' },
+    { l: K('hank'), r: K('sully'), yl: 'MRROW?!', yr: 'NO WAY', fx: 'disco' },
+    { l: GY(2), r: GY(3), yl: 'BROOO', yr: 'IT’S REAL', fx: 'rain' },
+    { l: K('hank'), r: K('clementine', 'meh'), yl: 'WOAH', yr: 'acceptable.', fx: 'zoomies' },
+    { l: GY(1), r: K('sully'), yl: 'BABE!!', yr: 'prrrr?!', fx: 'conga' },
+    { l: K('sully'), r: K('clementine'), yl: '*CHIRP*', yr: '…wow.', fx: 'disco' },
+    { l: GY(3), r: K('hank'), yl: 'LOOK AT IT', yr: 'AAAAAH', fx: 'rain' },
+    { l: GY(0), r: GY(2), yl: 'OMG', yr: 'MUSEUM', fx: 'conga' },
+  ];
+  let partyAt = 0;
+  try { partyAt = +localStorage.getItem('paintmix.party') || 0; } catch (e) { /* no storage */ }
+
+  // Two figures pointing in from both sides at whatever goes in the middle.
+  function soyjaks(middle) {
+    const p = PARTIES[partyAt % PARTIES.length];
+    partyAt = (partyAt + 1) % PARTIES.length;
+    try { localStorage.setItem('paintmix.party', String(partyAt)); } catch (e) { /* ignore */ }
+    if (p.fx) setTimeout(() => FX[p.fx](), 450);
+    return `<div class="soy" aria-label="Two fans pointing at it, amazed">
+    <div class="guy g1">${p.l}<span class="yell">${p.yl}</span></div>
     <div class="soy-mid">${middle}</div>
-    <div class="guy g2">${guy(1)}<span class="yell">NO WAY</span></div></div>`;
+    <div class="guy g2">${p.r}<span class="yell">${p.yr}</span></div></div>`;
+  }
+
+  // Full-screen silliness on the cats layer. Nothing here can be tapped, and
+  // everything removes itself when its animation ends.
+  function prop(html, cls, w) {
+    const el = document.createElement('div');
+    el.className = `cat party ${cls || ''}`;
+    el.innerHTML = html;
+    el.style.width = w + 'px';
+    layer().append(el);
+    return el;
+  }
+  const run = (el, frames, opts) => { const a = el.animate(frames, Object.assign({ fill: 'both', easing: 'linear' }, opts)); a.onfinish = () => el.remove(); return a; };
+  const FX = {
+    // All three cats bounce across the bottom in a line.
+    conga() {
+      const W = 104, y = innerHeight * 0.8 - 40, n = 14;
+      CAT_IDS.forEach((id, i) => {
+        const el = prop(catSVG(id, 'walk'), 'walk fast', W);
+        el.style.top = y + 'px';
+        const frames = [];
+        for (let k = 0; k <= n; k++) {
+          const x = -W - 10 + (innerWidth + W + 20) * k / n;
+          frames.push({ transform: `translate(${x}px, ${k % 2 ? -26 : 0}px) rotate(${k % 2 ? -8 : 6}deg)` });
+        }
+        run(el, frames, { duration: 3400, delay: i * 420 });
+      });
+    },
+    // Cats hop and spin along the bottom while confetti falls.
+    disco() {
+      confetti(48);
+      const W = Math.min(96, innerWidth / 4.2), top = innerHeight - W - 16;
+      CAT_IDS.forEach((id, i) => {
+        const el = prop(catSVG(id, 'sit'), 'dance', W);
+        el.style.top = top + 'px';
+        el.style.left = innerWidth * (0.2 + 0.3 * i) - W / 2 + 'px';
+        const b = `translateY(${W + 30}px)`, f = [];
+        f.push({ transform: b });
+        for (let k = 0; k < 8; k++) {
+          const up = k % 2 === 0;
+          f.push({ transform: `translateY(${up ? -70 - rand(0, 40) : 0}px) rotate(${up ? (k === 4 ? 360 : rand(-25, 25)) : 0}deg) scale(${up ? '.92,1.1' : '1.1,.9'})` });
+        }
+        f.push({ transform: 'none' }, { transform: b });
+        run(el, f, { duration: 4200, delay: i * 160, easing: 'ease-in-out' });
+      });
+    },
+    // It's raining cats.
+    rain() {
+      for (let i = 0; i < 14; i++) {
+        const id = pick(CAT_IDS), w = rand(46, 84);
+        const el = prop(catSVG(id, Math.random() < 0.5 ? 'sit' : 'head'), '', w);
+        el.style.left = rand(-10, innerWidth - w + 10) + 'px';
+        el.style.top = -w - 10 + 'px';
+        const spin = rand(-540, 540);
+        run(el, [{ transform: 'translateY(0) rotate(0)' }, { transform: `translateY(${innerHeight + w * 2 + 20}px) rotate(${spin}deg)` }],
+          { duration: rand(1700, 2900), delay: i * 140, easing: 'cubic-bezier(.4,0,.9,.6)' });
+      }
+    },
+    // Hank gets the zoomies: three laps of the screen, flat out.
+    zoomies() {
+      const W = 112, el = prop(catSVG('hank', 'walk'), 'walk fast', W);
+      el.style.transformOrigin = '50% 50%';
+      const L = -W - 20, R = innerWidth + 20, ys = [0.22, 0.5, 0.76].map((f) => innerHeight * f);
+      const at = (x, y, flip) => ({ transform: `translate(${x}px, ${y}px) scaleX(${flip ? -1 : 1})` });
+      run(el, [at(L, ys[0]), at(R, ys[0]), at(R, ys[1], 1), at(L, ys[1], 1), at(L, ys[2]), at(R, ys[2])],
+        { duration: 2900, easing: 'ease-in-out' });
+    },
+  };
+  function confetti(n) {
+    const cols = ['#e14b4b', '#f2c12e', '#5fbf7f', '#6d90c9', '#e46c7c', '#fbf6ec', '#ec9447'];
+    for (let i = 0; i < n; i++) {
+      const el = prop('', 'confetti', rand(6, 11));
+      el.style.background = pick(cols);
+      el.style.height = rand(8, 15) + 'px';
+      el.style.left = rand(0, innerWidth) + 'px';
+      el.style.top = '-20px';
+      run(el, [{ transform: 'translate(0,0) rotate(0)' }, { transform: `translate(${rand(-60, 60)}px, ${innerHeight + 40}px) rotate(${rand(-720, 720)}deg)` }],
+        { duration: rand(2000, 3600), delay: rand(0, 900), easing: 'ease-in' });
+    }
+  }
 
   // ---------- Cameos ----------
   // The cats wander in now and then: peeking round an edge, batting at
@@ -237,7 +375,21 @@
     b.style.top = Math.min(Math.max(8, r.top - 6), innerHeight - 60) + 'px';
     layer().append(b);
     setTimeout(() => b.remove(), 1700);
-    if (el._leave) el._leave();
+    // A little hop and a few hearts.
+    el.classList.remove('boop'); void el.getBoundingClientRect(); el.classList.add('boop');
+    setTimeout(() => el.classList.remove('boop'), 600);
+    for (let i = 0; i < 3; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart';
+      h.textContent = '♥';
+      h.style.left = r.left + r.width / 2 + rand(-24, 18) + 'px';
+      h.style.top = r.top + r.height * 0.3 + 'px';
+      h.style.animationDelay = i * 0.12 + 's';
+      h.style.setProperty('--dx', rand(-20, 20) + 'px');
+      layer().append(h);
+      setTimeout(() => h.remove(), 1400);
+    }
+    if (el._leave) setTimeout(() => el._leave && el._leave(), 450);
   }
 
   // Run a keyframe animation; resolves when it ends or the cat is shooed away.
@@ -327,6 +479,7 @@
     const id = pick(CAT_IDS);
     const sides = ['bottom', 'bottom', 'left', 'right', 'top'];
     const opts = [() => peek(id, pick(sides)), () => peek(id, pick(sides)), () => walk(id)];
+    if (id === 'hank') opts.push(() => { FX.zoomies(); return new Promise((r) => setTimeout(r, 3000)); });
     if (screen === 'play') {
       const spot = perchSpot();
       if (spot) opts.push(() => sitOn(id, spot));
@@ -372,6 +525,7 @@
       const [k, side] = kind.split('-');
       if (k === 'peek') return peek(id, side || 'bottom');
       if (k === 'walk') return walk(id);
+      if (FX[k]) { FX[k](); return new Promise((r) => setTimeout(r, 3500)); }
       if (k === 'swat') return swat(id, document.querySelector('#blobs .dab') || document.getElementById('go-commissions'));
       if (k === 'sit') { const r = perchSpot(); if (r) return sitOn(id, r); }
       return Promise.resolve();
