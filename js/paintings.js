@@ -38,7 +38,7 @@
   // dark / spark (small solid accents like pupils and glints).
   const CHAPTERS = [
     {
-      id: 'harbor', title: 'Harbor at Dusk', patron: 'A retired harbourmaster', decoys: 2,
+      id: 'harbor', title: 'Harbor at Dusk', by: 'justin', ask: 'Justin wants something calm for the hallway', decoys: 2,
       regions: [
         { name: 'Evening sky', d: 'M0 0H300V130H0Z', r: { ultramarine: 1, alizarin: 0.5, white: 4 }, x: [
           ['lite', 'M0 64Q150 54 300 64V130H0Z'], ['lite', 'M0 96Q150 88 300 96V130H0Z'], ['lite', C(210, 108, 46)],
@@ -73,7 +73,7 @@
       ],
     },
     {
-      id: 'pears', title: 'Pear Still Life', patron: 'A greengrocer’s widow', decoys: 3,
+      id: 'pears', title: 'Pear Still Life', by: 'sully', ask: 'Sully wants something to stare at while lying around looking long', decoys: 3,
       regions: [
         { name: 'Back wall', d: 'M0 0H300V150H0Z', r: { sapGreen: 1, white: 2, rawUmber: 0.5 }, x: [
           ['shade', 'M0 0H300V12H0Z'], ['shade', 'M0 124H300V150H0Z'], ['lite', 'M204 110L274 110L240 150L150 150Z'],
@@ -108,7 +108,7 @@
       ],
     },
     {
-      id: 'gingercat', title: 'Ginger Cat at the Window', patron: 'A lodger who misses their cat', decoys: 3,
+      id: 'gingercat', title: 'Ginger Cat at the Window', by: 'hank', ask: 'Hank says it’s a self-portrait. He’s more muscly in real life', decoys: 3,
       regions: [
         { name: 'Parlour wall', d: 'M0 0H300V240H0Z', r: { rawUmber: 1, white: 3 }, x: [
           ['lite', grid(14, 14, 32, 28, 10, 6, (x, y) => `M${x} ${y - 4}l3 4-3 4-3-4z`)],
@@ -146,7 +146,7 @@
       ],
     },
     {
-      id: 'orchard', title: 'Orchard Hill', patron: 'The cider-maker’s family', decoys: 3,
+      id: 'orchard', title: 'Orchard Hill', by: 'justin', ask: 'For Justin’s “someday we’ll have a garden” wall', decoys: 3,
       regions: [
         { name: 'Spring sky', d: 'M0 0H300V112H0Z', r: { cerulean: 1, white: 2.5, ultramarine: 0.5 }, x: [
           ['lite', 'M0 70H300V112H0Z'], ['lite', 'M0 92H300V112H0Z'], ['ink', 'M128 26q4-4 8 0q4-4 8 0M150 40q3-3 6 0q3-3 6 0'],
@@ -181,7 +181,7 @@
       ],
     },
     {
-      id: 'yarncat', title: 'Cat in the Yarn Basket', patron: 'A knitting circle', decoys: 3,
+      id: 'yarncat', title: 'Cat in the Yarn Basket', by: 'clementine', ask: 'Princess Clementine says the grey cat is her. Don’t argue', decoys: 3,
       regions: [
         { name: 'Wallpaper', d: 'M0 0H300V150H0Z', r: { sapGreen: 1, white: 3, ochre: 0.5 }, x: [
           ['lite', grid(51, 18, 50, 30, 5, 5, (x, y) => C(x - 3, y, 2) + C(x + 3, y, 2) + C(x, y - 3, 2) + C(x, y + 3, 2))],
@@ -224,7 +224,7 @@
       ],
     },
     {
-      id: 'lighthouse', title: 'Lighthouse Storm', patron: 'The keeper’s granddaughter', decoys: 4,
+      id: 'lighthouse', title: 'Lighthouse Storm', by: 'sully', ask: 'Sully likes watching storms from the window', decoys: 4,
       regions: [
         { name: 'Storm sky', d: 'M0 0H300V170H0Z', r: { ultramarine: 1, black: 0.5, white: 2, rawUmber: 0.5 }, x: [
           ['lite', 'M0 120Q150 110 300 120V170H0Z'], ['crease', scatter(31, 46, 0, 56, 300, 168, (x, y) => `M${x} ${y}l-4 12`)],
@@ -257,7 +257,7 @@
       ],
     },
     {
-      id: 'mill', title: 'Autumn Windmill', patron: 'The miller’s grandchildren', decoys: 4,
+      id: 'mill', title: 'Autumn Windmill', by: 'justin', ask: 'Justin found it at a yard sale and needs it fixed', decoys: 4,
       regions: [
         { name: 'Autumn sky', d: 'M0 0H300V150H0Z', r: { white: 3, cadYellow: 1, cadRed: 0.5 }, x: [
           ['lite', C(62, 58, 32)], ['lite', C(62, 58, 16)], ['lite', 'M0 96Q150 88 300 96V150H0Z'],
@@ -301,7 +301,7 @@
       ],
     },
     {
-      id: 'roofcats', title: 'Rooftop Cats by Moonlight', patron: 'The night-shift baker', decoys: 4,
+      id: 'roofcats', title: 'Rooftop Cats by Moonlight', by: 'cats', ask: 'Commissioned by all three cats. Payment: hairballs', decoys: 4,
       regions: [
         { name: 'Night sky', d: 'M0 0H300V240H0Z', r: { ultramarine: 1.5, black: 0.5, white: 2, dioxazine: 0.5 }, x: [
           ['shade', 'M0 0H300V40H0Z'], ['lite', C(215, 100, 56)], ['lite', C(215, 100, 42)],

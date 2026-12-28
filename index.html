@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>PaintMix</title>
-<meta name="claude:search" content="PaintMix is a paint-mixing puzzle game for phones. Players tap tubes of oil paint in whole or half portions to match a target colour and restore damaged patches of paintings, several of them of cats, on a wooden easel. Finished paintings hang in a gallery and can be repainted freely. A Shifting Light mode asks for mixes that hold under candlelight and moonlight. It resembles colour-matching and art-restoration puzzle games.">
+<meta name="claude:search" content="PaintMix is a paint-mixing puzzle game for phones. Players tap tubes of oil paint in whole or half portions to match a target colour and restore damaged patches of paintings, several of them of cats, on a wooden easel. Justin and three cartoon cats, Hank, Sully and Clementine, judge each result and wander across the screen. Finished paintings hang in a gallery and can be repainted freely. A Shifting Light mode asks for mixes that hold under candlelight and moonlight. It resembles colour-matching and art-restoration puzzle games.">
 <meta name="theme-color" content="#21140c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -72,6 +72,7 @@
       <button class="ghost brassline" id="hint-btn">Hint</button>
     </div>
 
+    <div class="stage">
     <div class="easel" id="easel">
       <div class="frame"><svg id="play-painting" viewBox="0 0 300 240"></svg></div>
       <div class="easel-side"><p class="sub" id="easel-note"></p><button class="fold" id="fold">Fold painting away</button></div>
@@ -84,6 +85,7 @@
     <div class="swatches" id="swatches">
       <figure class="pool target"><div class="pool-c" id="sw-target"></div><figcaption class="plaque">Target</figcaption></figure>
       <figure class="pool"><div class="pool-c mixc" id="sw-mix"></div><figcaption class="plaque" id="mix-label">Your mix</figcaption></figure>
+    </div>
     </div>
 
     <div class="palette">
@@ -107,11 +109,13 @@
 </main>
 
 <div class="overlay" id="overlay"><div class="dialog" id="dialog" role="dialog" aria-modal="true"></div></div>
+<div class="cats" id="cats"></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="js/color.js"></script>
 <script src="js/pigments.js"></script>
 <script src="js/paintings.js"></script>
+<script src="js/cats.js"></script>
 <script src="js/game.js"></script>
 </body>
 </html>

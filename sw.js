@@ -1,11 +1,11 @@
 // Offline cache for PaintMix. Serves from cache first so the app opens instantly
 // and works with no signal, then refreshes the cache in the background so the
 // next launch picks up any update you push.
-const CACHE = 'paintmix-v4';
+const CACHE = 'paintmix-v5';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
-  'css/style.css', 'fonts/fonts.css', 'fonts/caveat.woff2', 'fonts/nunito-sans.woff2', 'fonts/young-serif.woff2',
-  'js/color.js', 'js/pigments.js', 'js/paintings.js', 'js/game.js',
+  'css/style.css', 'fonts/fonts.css', 'fonts/nunito.woff2',
+  'js/color.js', 'js/pigments.js', 'js/paintings.js', 'js/cats.js', 'js/game.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
 ];
 

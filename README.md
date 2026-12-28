@@ -22,7 +22,7 @@ PaintMix then opens full screen from its icon, with no browser bars, and works o
 
 Change the files and push. Installed copies fetch the new files in the background and use them on the next launch.
 
-If you add or rename a file, add it to `FILES` in `sw.js` and bump the `CACHE` name, for example `paintmix-v5`.
+If you add or rename a file, add it to `FILES` in `sw.js` and bump the `CACHE` name, for example `paintmix-v6`.
 
 ## Save data
 
@@ -37,7 +37,8 @@ Progress is kept in the browser's local storage on each device. The home-screen 
 | `js/color.js` | Colour science (spectra, lights, colour difference) |
 | `js/pigments.js` | The 16 paint tubes and the paint-mixing model |
 | `js/paintings.js` | The paintings, their patches and recipes, and Shifting Light puzzles |
+| `js/cats.js` | Justin and the cats: critic lines, cat drawings, cameos, the pointing guys |
 | `js/game.js` | Game screens, scoring and saving |
 | `sw.js` | Offline cache |
 | `manifest.webmanifest`, `icons/` | App name and home-screen icons |
-| `fonts/` | Self-hosted fonts (Caveat, Nunito Sans and Young Serif, under the SIL Open Font License) |
+| `fonts/` | Self-hosted Nunito font (SIL Open Font License) |

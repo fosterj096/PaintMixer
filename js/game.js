@@ -109,9 +109,12 @@
   function show(name) {
     S.screen = name;
     document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === 's-' + name));
+    // The title and play screens fit the phone's screen; the lists scroll.
+    document.body.classList.toggle('fit', name === 'title' || name === 'play');
     document.documentElement.style.setProperty('--lamp', name === 'play' && S.mode === 'light' ? LAMP_TINT[S.lamp] : 'transparent');
     ({ title: renderTitle, chapters: renderChapters, gallery: renderGallery, play: renderPlay })[name]();
     window.scrollTo(0, 0);
+    PM.cameo.screen(name);
     snapshot();
   }
 
@@ -133,7 +136,7 @@
       const open = chapterOpen(ci), done = ch.regions.filter((_, ri) => starsOf(ci, ri)).length;
       return `<button class="card${open ? '' : ' locked'}" data-ci="${ci}" ${open ? '' : 'disabled'}>
         <div class="frame"><svg viewBox="0 0 300 240">${paintingSVG(ci)}</svg></div>
-        <div><h3>${ch.title}</h3><p>${open ? `For ${ch.patron.charAt(0).toLowerCase() + ch.patron.slice(1)} · ${done}/${ch.regions.length} patches restored` : 'Finish the previous painting to unlock'}</p>
+        <div><h3>${ch.title}</h3><p>${open ? `${ch.ask}.<br>${done}/${ch.regions.length} patches restored` : 'Finish the previous painting to unlock'}</p>
         <div class="stars">★ ${chapterStars(ci)} of ${ch.regions.length * 3}</div></div></button>`;
     }).join('');
   }
@@ -320,15 +323,15 @@
   // ---------- Delivering ----------
   const recipeChips = (r) => Object.keys(r).map((id) => `<span class="chip"><i style="background:${tubeColor(id, 'day')}"></i>${PM.TUBE[id].name} ${fmt(r[id])}</span>`).join('');
   const titles = ['', 'Passable', 'Well matched', 'Masterful'];
-  const verdicts = ['', 'The patch is back, but it stands out a little.', 'A close match. Only a sharp eye could find the patch.', 'Not even the patron can tell where the old paint ends.'];
-  const refusals = ['The patron squints and shakes their head. Not close enough yet.', 'Hmm. Hold it beside the target and look again.', 'That would stand out on the canvas. Keep mixing.'];
+  const prefer = () => (S.mode === 'restore' ? CH[S.ci].by : null);
+  const duo = (a, b) => `<div class="duo"><div style="background:${a}"></div><div style="background:${b}"></div></div>`;
 
   $('submit').onclick = () => {
     if (busy) return;
     if (S.mode === 'studio') { saveFills(); show('gallery'); toast('Hung on the gallery wall.'); return; }
     const lv = level(), mix = mixNow(), sc = score(lv, mix);
     if (!sc) { toast('Pour some paint first.'); return; }
-    if (!sc.stars) { toast(refusals[Math.floor(Math.random() * refusals.length)]); return; }
+    if (!sc.stars) { toast(PM.critic(0, prefer()).text); return; }
     if (S.mode === 'restore') deliverRestore(lv, mix, sc); else deliverLight(lv, mix, sc);
   };
 
@@ -345,12 +348,13 @@
       if (!wasDone && chapterDone(S.ci)) return chapterComplete(S.ci);
       const last = S.ri === ch.regions.length - 1;
       const next = last ? nextRegion(S.ci) : S.ri + 1;
+      const pair = duo(colorOf(lv.recipe).day.hex, colorOf(mix).day.hex), cr = PM.critic(sc.stars, ch.by);
       openDialog(`<h2>${titles[sc.stars]}</h2>
         <div class="big-stars">${starHTML(sc.stars)}</div>
-        <div class="duo"><div style="background:${colorOf(lv.recipe).day.hex}"></div><div style="background:${colorOf(mix).day.hex}"></div></div>
-        <p class="verdict">${verdicts[sc.stars]}</p>
-        <p class="note">The original recipe:</p><div class="recipe">${recipeChips(lv.recipe)}</div>
-        <p class="note">Any mix in the same proportions matches it exactly.</p>
+        ${sc.stars === 3 ? PM.soyjaks(`<div class="frame"><svg viewBox="0 0 300 240">${paintingSVG(S.ci)}</svg></div>`) : pair}
+        ${PM.criticHTML(cr)}
+        <p class="note">The original recipe:</p><div class="recipe">${recipeChips(lv.recipe)}</div>`, cr.who);
+      $('dialog').insertAdjacentHTML('beforeend', `
         <div class="btns">
           ${!last || !chapterDone(S.ci) ? `<button class="primary" data-act="next" data-ri="${next}">Next patch</button>` : '<button class="primary" data-act="chapters">Back to commissions</button>'}
           ${sc.stars < 3 ? '<button class="ghost" data-act="retry">Try again for 3 stars</button>' : ''}
@@ -362,14 +366,16 @@
     const ch = CH[ci];
     const unlock = ci + 1 < CH.length ? `<p class="note">New commission unlocked: ${CH[ci + 1].title}.</p>` : '<p class="note">Every commission is restored. You can replay any patch for more stars.</p>';
     const light = ci === 0 ? '<p class="note">Shifting Light is now open on the title screen.</p>' : '';
+    const cr = PM.critic('done', ch.by);
     openDialog(`<h2>Commission complete</h2>
-      <div class="frame"><svg viewBox="0 0 300 240">${paintingSVG(ci, { full: true })}</svg></div>
-      <p class="verdict">${ch.title} is whole again. ${ch.patron} sends thanks.</p>
+      ${PM.soyjaks(`<div class="frame"><svg viewBox="0 0 300 240">${paintingSVG(ci, { full: true })}</svg></div>`)}
+      <p class="verdict">${ch.title} is whole again.</p>
+      ${PM.criticHTML(cr)}
       <div class="stars">★ ${chapterStars(ci)} of ${ch.regions.length * 3}</div>
       ${unlock}${light}
       <p class="note">In the gallery you can repaint it any way you like.</p>
       <div class="btns"><button class="primary" data-act="gallery">Hang it in the gallery</button>
-      <button class="ghost" data-act="chapters">Back to commissions</button></div>`);
+      <button class="ghost" data-act="chapters">Back to commissions</button></div>`, cr.who);
   }
 
   function deliverLight(lv, mix, sc) {
@@ -382,21 +388,28 @@
     const t = colorOf(lv.recipe), m = colorOf(mix);
     const usedTrap = lv.trap.some((id) => mix[id]);
     const worst = LIGHT_KEYS.reduce((a, k) => (sc.per[k] > sc.per[a] ? k : a), 'day');
+    const cr = PM.critic(sc.stars, null);
     openDialog(`<h2>${titles[sc.stars]}</h2>
       <div class="big-stars">${starHTML(sc.stars)}</div>
+      ${sc.stars === 3 ? PM.soyjaks(duo(t.day.hex, m.day.hex)) : ''}
       <div class="trio">${LIGHT_KEYS.map((k) => `<div><div class="duo"><div style="background:${t[k].hex}"></div><div style="background:${m[k].hex}"></div></div>${PM.LIGHTS[k].icon}</div>`).join('')}</div>
       <p class="verdict">${sc.stars === 3 ? 'It holds up under every light.' : `It gave itself away by ${PM.LIGHTS[worst].name.toLowerCase()}.`}</p>
+      ${PM.criticHTML(cr)}
       <p>Streak: ${L.streak} (best ${L.best})</p>
       <p class="note">The original recipe:</p><div class="recipe">${recipeChips(lv.recipe)}</div>
       <p class="note">${usedTrap ? `You used the look-alike: ${lv.trap.map((id) => PM.TUBE[id].name).join(' and ')} can match by day, but they drift apart in other light.` : `The trap on this palette was ${lv.trap.map((id) => PM.TUBE[id].name).join(' + ')}. Together they match by day, but they drift apart in other light.`}</p>
       <div class="btns"><button class="primary" data-act="newlight">Next commission</button>
       ${sc.stars < 3 ? '<button class="ghost" data-act="retry">Keep mixing</button>' : ''}
-      <button class="ghost" data-act="title">Back to the studio</button></div>`);
+      <button class="ghost" data-act="title">Back to the studio</button></div>`, cr.who);
   }
 
   // ---------- Dialog & toast ----------
-  function openDialog(html) { $('dialog').innerHTML = html; $('overlay').classList.add('on'); $('dialog').querySelector('button')?.focus(); }
-  const closeDialog = () => $('overlay').classList.remove('on');
+  // who: the critic on a result card. If it's a cat, that cat climbs onto the card.
+  function openDialog(html, who) {
+    $('dialog').innerHTML = html; $('dialog').scrollTop = 0; $('overlay').classList.add('on');
+    if (who !== undefined) PM.cameo.dialog(PM.CATS[who] ? who : null);
+  }
+  const closeDialog = () => { $('overlay').classList.remove('on'); PM.cameo.dialogEnd(); };
   $('dialog').addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
