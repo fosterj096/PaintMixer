@@ -361,7 +361,7 @@
   // ---------- Cameos ----------
   // The cats wander in now and then: peeking round an edge, batting at
   // something, strolling past, or sitting on the painting's frame.
-  const SOUNDS = ['... wat', 'meow!', 'prrrrrr', 'stop', '*chirp*', ':3', 'feed me', '*slow blink*', 'AAAAAAAAAAAAH!'];
+  const SOUNDS = ['... wat', 'meow!', 'prrrrrr', 'stop', '*chirp*', ':3', 'feed me', '*slow blink*', 'AAAAAAAAAAAAH!', 'die', 'ily', 'c:', 'ok?', 'no', 'enough', 'dink', 'play with me'];
   let timer = null, active = null, screen = 'title', first = true, perched = null;
   const layer = () => document.getElementById('cats');
   const overlayOn = () => document.getElementById('overlay')?.classList.contains('on');
