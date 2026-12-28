@@ -180,7 +180,7 @@
     },
     0: {
       justin: ['Justin: “Hmm. Maybe a little more… paint?”', 'Justin: “Is that the right colour? Asking for Hank.”'],
-      hank: ['Hank has filed a formal complaint.', 'Hank texted me LMAO when he saw this one.'],
+      hank: ['Hank looks.. concerned.', 'Hank texted me LMAO when he saw this one.'],
       sully: ['Sully scampered away when he saw this one.', 'Sully has no thoughts on this. How surprising.'],
       clementine: ['Clementine is pretending it doesn’t exist.', 'Clementine says no.. and she means it this time.'],
     },

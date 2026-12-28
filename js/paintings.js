@@ -73,7 +73,7 @@
       ],
     },
     {
-      id: 'pears', title: 'Pear Still Life', by: 'sully', ask: 'Sully wants something to stare at while lying around looking long', decoys: 3,
+      id: 'pears', title: 'Be Pearful', by: 'sully', ask: 'Sully wants something to stare at while lying around looking long', decoys: 3,
       regions: [
         { name: 'Back wall', d: 'M0 0H300V150H0Z', r: { sapGreen: 1, white: 2, rawUmber: 0.5 }, x: [
           ['shade', 'M0 0H300V12H0Z'], ['shade', 'M0 124H300V150H0Z'], ['lite', 'M204 110L274 110L240 150L150 150Z'],
@@ -108,7 +108,7 @@
       ],
     },
     {
-      id: 'gingercat', title: 'Ginger Cat at the Window', by: 'hank', ask: 'Hank says it’s a self-portrait. He’s more muscly in real life', decoys: 3,
+      id: 'gingercat', title: 'Hank at the Window', by: 'hank', ask: 'Hank says it’s a self-portrait. He’s way more ripped irl', decoys: 3,
       regions: [
         { name: 'Parlour wall', d: 'M0 0H300V240H0Z', r: { rawUmber: 1, white: 3 }, x: [
           ['lite', grid(14, 14, 32, 28, 10, 6, (x, y) => `M${x} ${y - 4}l3 4-3 4-3-4z`)],
@@ -181,7 +181,7 @@
       ],
     },
     {
-      id: 'yarncat', title: 'Cat in the Yarn Basket', by: 'clementine', ask: 'Princess Clementine says the grey cat is her. Don’t argue', decoys: 3,
+      id: 'yarncat', title: 'Clem in the Yarn Basket', by: 'clementine', ask: 'This would be utter chaos if she did this', decoys: 3,
       regions: [
         { name: 'Wallpaper', d: 'M0 0H300V150H0Z', r: { sapGreen: 1, white: 3, ochre: 0.5 }, x: [
           ['lite', grid(51, 18, 50, 30, 5, 5, (x, y) => C(x - 3, y, 2) + C(x + 3, y, 2) + C(x, y - 3, 2) + C(x, y + 3, 2))],

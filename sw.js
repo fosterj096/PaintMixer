@@ -1,7 +1,7 @@
 // Offline cache for PaintMix. Serves from cache first so the app opens instantly
 // and works with no signal, then refreshes the cache in the background so the
 // next launch picks up any update you push.
-const CACHE = 'paintmix-v6';
+const CACHE = 'paintmix-v9';
 const FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/style.css', 'fonts/fonts.css', 'fonts/nunito.woff2',

@@ -281,6 +281,8 @@ body.fit .screen.on { flex: 1 1 auto; min-height: 0; }
 .dialog .verdict { font: 800 17px/1.3 var(--font); color: var(--brass); }
 .dialog .big-stars { font-size: 36px; line-height: 1; color: var(--brass); letter-spacing: 6px; text-shadow: 0 2px 0 rgba(0,0,0,.5); }
 .dialog .big-stars i { font-style: normal; opacity: .2; }
+.dialog .pct { font: 900 22px/1.1 var(--font); color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.4); margin-top: 4px; }
+.dialog .pct small { font-size: 13px; font-weight: 700; opacity: .7; }
 .dialog .duo { display: grid; grid-template-columns: 1fr 1fr; height: 60px; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 4px var(--gesso); margin: 4px; }
 .dialog .recipe { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .dialog .btns { display: grid; gap: 8px; }

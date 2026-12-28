@@ -12,13 +12,13 @@
   };
 
   // ---------- Saved progress ----------
-  const blankSave = () => ({ stars: {}, custom: {}, prefs: { mini: false }, light: { streak: 0, best: 0, done: 0, daily: '', dailyStars: 0 } });
+  const blankSave = () => ({ stars: {}, custom: {}, reveal: {}, prefs: { mini: false }, light: { streak: 0, best: 0, done: 0, daily: '', dailyStars: 0 } });
   let save = blankSave();
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (s && s.stars) {
       const b = blankSave();
-      save = { stars: s.stars, custom: s.custom || {}, prefs: Object.assign(b.prefs, s.prefs), light: Object.assign(b.light, s.light) };
+      save = { stars: s.stars, custom: s.custom || {}, reveal: s.reveal || {}, prefs: Object.assign(b.prefs, s.prefs), light: Object.assign(b.light, s.light) };
     }
   } catch (e) { /* no storage: play without saving */ }
   const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ } };
@@ -99,7 +99,11 @@
     const cuts = S.mode === 'restore' ? [1, 3, 6] : [2, 4, 7];
     let stars = d <= cuts[0] ? 3 : d <= cuts[1] ? 2 : d <= cuts[2] ? 1 : 0;
     if (S.hint) stars = Math.min(stars, 2);
-    return { d, per, stars };
+    // How close, as a percentage, falling away gently with the colour difference:
+    // about 97% at the 3-star line, 90% at 2 stars, 81% at 1 star, 40% for
+    // orange against yellow. 100% only for a true match.
+    const pct = d < 0.05 ? 100 : Math.min(99, Math.round(100 * Math.exp(-d / 28)));
+    return { d, per, stars, pct };
   }
 
   // ---------- Screens ----------
@@ -322,7 +326,22 @@
   });
 
   // ---------- Delivering ----------
-  const recipeChips = (r) => Object.keys(r).map((id) => `<span class="chip"><i style="background:${tubeColor(id, 'day')}"></i>${PM.TUBE[id].name} ${fmt(r[id])}</span>`).join('');
+  // The original recipe. Below 3 stars the amounts stay hidden, and each try
+  // reveals one more of them (in recipe order) until the patch gets 3 stars.
+  const recipeChips = (r, shown = Infinity) => Object.keys(r).map((id, i) => `<span class="chip"><i style="background:${tubeColor(id, 'day')}"></i>${PM.TUBE[id].name} ${i < shown ? fmt(r[id]) : '<b>?</b>'}</span>`).join('');
+  const lightReveal = {};
+  function recipeReveal(lv, best) {
+    const total = Object.keys(lv.recipe).length;
+    let shown = total;
+    if (best < 3) {
+      const key = S.mode === 'restore' ? `${CH[S.ci].id}:${S.ri}` : S.seed;
+      const store = S.mode === 'restore' ? save.reveal : lightReveal;
+      shown = store[key] = Math.min(total, (store[key] || 0) + 1);
+      if (S.mode === 'restore') persist();
+    }
+    const note = shown >= total ? 'The original recipe:' : `The original recipe (${shown} of ${total} amounts revealed, one more each try):`;
+    return `<p class="note">${note}</p><div class="recipe">${recipeChips(lv.recipe, shown)}</div>`;
+  }
   const titles = ['', 'Passable', 'Well matched', 'Masterful'];
   const prefer = () => (S.mode === 'restore' ? CH[S.ci].by : null);
   const duo = (a, b) => `<div class="duo"><div style="background:${a}"></div><div style="background:${b}"></div></div>`;
@@ -352,9 +371,10 @@
       const pair = duo(colorOf(lv.recipe).day.hex, colorOf(mix).day.hex), cr = PM.critic(sc.stars, ch.by);
       openDialog(`<h2>${titles[sc.stars]}</h2>
         <div class="big-stars">${starHTML(sc.stars)}</div>
+        <div class="pct">${sc.pct}% match${S.mode === 'light' ? ' <small>(in its worst light)</small>' : ''}</div>
         ${sc.stars === 3 ? PM.soyjaks(`<div class="frame"><svg viewBox="0 0 300 240">${paintingSVG(S.ci)}</svg></div>`) : pair}
         ${PM.criticHTML(cr)}
-        <p class="note">The original recipe:</p><div class="recipe">${recipeChips(lv.recipe)}</div>`, cr.who);
+        ${recipeReveal(lv, Math.max(prev, sc.stars))}`, cr.who);
       $('dialog').insertAdjacentHTML('beforeend', `
         <div class="btns">
           ${!last || !chapterDone(S.ci) ? `<button class="primary" data-act="next" data-ri="${next}">Next patch</button>` : '<button class="primary" data-act="chapters">Back to commissions</button>'}
@@ -393,12 +413,13 @@
     const cr = PM.critic(sc.stars, null);
     openDialog(`<h2>${titles[sc.stars]}</h2>
       <div class="big-stars">${starHTML(sc.stars)}</div>
+        <div class="pct">${sc.pct}% match${S.mode === 'light' ? ' <small>(in its worst light)</small>' : ''}</div>
       ${sc.stars === 3 ? PM.soyjaks(duo(t.day.hex, m.day.hex)) : ''}
       <div class="trio">${LIGHT_KEYS.map((k) => `<div><div class="duo"><div style="background:${t[k].hex}"></div><div style="background:${m[k].hex}"></div></div>${PM.LIGHTS[k].icon}</div>`).join('')}</div>
       <p class="verdict">${sc.stars === 3 ? 'It holds up under every light.' : `It gave itself away by ${PM.LIGHTS[worst].name.toLowerCase()}.`}</p>
       ${PM.criticHTML(cr)}
       <p>Streak: ${L.streak} (best ${L.best})</p>
-      <p class="note">The original recipe:</p><div class="recipe">${recipeChips(lv.recipe)}</div>
+      ${recipeReveal(lv, sc.stars)}
       <p class="note">${usedTrap ? `You used the look-alike: ${lv.trap.map((id) => PM.TUBE[id].name).join(' and ')} can match by day, but they drift apart in other light.` : `The trap on this palette was ${lv.trap.map((id) => PM.TUBE[id].name).join(' + ')}. Together they match by day, but they drift apart in other light.`}</p>
       <div class="btns"><button class="primary" data-act="newlight">Next commission</button>
       ${sc.stars < 3 ? '<button class="ghost" data-act="retry">Keep mixing</button>' : ''}
@@ -445,6 +466,8 @@
 
   // ---------- Offline + install as an app (only on a real host, not in claude.ai) ----------
   const hosted = !/claude/.test(location.hostname) && (location.protocol === 'https:' || location.hostname === 'localhost');
+  // Ask the browser to keep the save even when the phone is low on space.
+  try { navigator.storage?.persist?.().catch(() => {}); } catch (e) { /* not supported */ }
   if (hosted && 'serviceWorker' in navigator) {
     try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not allowed here */ }
   }
