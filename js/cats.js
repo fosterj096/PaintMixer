@@ -138,6 +138,17 @@
       s += `<path d="${E(376, 22, 5, 6)}${E(389, 12, 3, 3)}${E(393, 22, 3, 3)}${E(389, 32, 3, 3)}" fill="${c.inner}"/></g>`;
       return s + '</svg>';
     }
+    if (pose === 'lie') {
+      // Lying stretched out on its side, front paws reaching forward, very long.
+      let s = `<g class="tail" style="transform-origin:40px 56px">${tail(c, 'M42 56C20 62 8 52 6 40', c.bigTail ? 22 : 12, [6, 40])}</g><g class="breathe">`;
+      s += `<path d="M36 50C38 34 60 28 110 28C150 28 168 34 170 50C168 64 150 70 104 70C60 70 36 66 36 50Z" fill="${c.fur}" ${st}/>`;
+      s += `<path d="M60 66C80 70 140 70 160 62C140 60 80 60 60 66Z" fill="${c.light}"/>`;
+      if (c.stripes) s += `<path d="M70 30q4 8 0 16M86 29q4 9 0 18M102 28q4 9 0 18M118 28q4 9 0 18M134 30q4 8 0 16" stroke="${c.dark}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      if (c.long) s += `<path d="${fluff(104, 50, 70, 22, 20, 160, 22, 0.9)}" fill="none" stroke="${OL}" stroke-width="1" opacity=".5"/>`;
+      s += `<path d="M150 62h48a6 6 0 0 1 0 10h-48z" fill="${c.long ? c.light : c.fur}" ${st}/><path d="M146 55h56a6 6 0 0 1 0 10h-56z" fill="${c.long ? c.light : c.fur}" ${st}/></g>`;
+      s += `<g transform="translate(138 6) scale(.74)">${head(c, mood)}</g>`;
+      return wrap('0 0 230 76', s);
+    }
     if (pose === 'walk') {
       const leg = (x, cls) => `<g class="lg ${cls}" style="transform-origin:${x}px 60px"><path d="M${x} 58v32" stroke="${OL}" stroke-width="11" stroke-linecap="round"/><path d="M${x} 58v32" stroke="${c.fur}" stroke-width="7.5" stroke-linecap="round"/></g>`;
       let s = `<g class="tail" style="transform-origin:34px 50px">${tail(c, 'M36 50C16 46 10 26 18 10', tw(c, 9), [18, 10])}</g>`;
@@ -449,6 +460,46 @@
     return play(el, [{ transform: a }, { transform: b }], (innerWidth + W) * 22, b);
   }
 
+  // Lie down along the bottom of the screen and get longer (Sully's favourite).
+  function lie(id) {
+    const W = 200, left = Math.random() < 0.5;
+    const el = make(id, 'lie', 'walk' + (left ? ' flip' : ''));
+    el.style.width = W + 'px';
+    el.style.top = innerHeight - W * 76 / 230 + 4 + 'px';
+    el.style.left = (left ? innerWidth - W * 0.86 : W * -0.14) + 'px';
+    el.style.transformOrigin = left ? '100% 100%' : '0 100%';
+    const out = `translateX(${left ? W : -W}px)`;
+    return play(el, [{ transform: out }, { transform: 'none', offset: 0.12 }, { transform: 'scaleX(1.14)', offset: 0.45 }, { transform: 'scaleX(1.02)', offset: 0.6 }, { transform: 'scaleX(1.18)', offset: 0.85 }, { transform: out }], rand(7000, 9000), out);
+  }
+
+  // Hank chases Clementine across the screen.
+  function chase() {
+    const W = 112, left = Math.random() < 0.5, y = innerHeight - W * 100 / 150 + 6, ms = (innerWidth + W * 3) * 7;
+    const a = `translateX(${left ? innerWidth + 10 : -W - 10}px)`, b = `translateX(${left ? -W * 2.6 : innerWidth + W * 1.6}px)`;
+    const go = (id, delay) => {
+      const el = make(id, 'walk', 'walk fast' + (left ? ' flip' : ''));
+      el.style.width = W + 'px'; el.style.top = y + 'px'; el.style.left = '0px';
+      el.style.transform = a;
+      return new Promise((done) => setTimeout(() => play(el, [{ transform: a }, { transform: b }], ms, b).then(done), delay));
+    };
+    return Promise.all([go('clementine', 0), go('hank', 420)]);
+  }
+
+  // The brothers peek in together, leaning on each other.
+  function brothers() {
+    const W = 98, H = W * 0.78, x = rand(8, innerWidth - W * 1.7 - 8);
+    const one = (id, dx, tilt) => {
+      const el = make(id, 'peek', 'peek pair');
+      el.style.width = W + 'px'; el.style.left = x + dx + 'px'; el.style.top = innerHeight + 'px';
+      return play(el, [{ transform: `rotate(${tilt}deg)` }, { transform: `translate(0,${-0.92 * H}px) rotate(${tilt}deg)`, offset: 0.14 }, { transform: `translate(0,${-0.92 * H}px) rotate(${tilt}deg)`, offset: 0.86 }, { transform: `rotate(${tilt}deg)` }], 6000, `rotate(${tilt}deg)`);
+    };
+    const heart = setTimeout(() => {
+      const b = document.createElement('div'); b.className = 'meow'; b.textContent = 'Hank + Sully ♥';
+      b.style.left = x + W * 0.35 + 'px'; b.style.top = innerHeight - H - 40 + 'px'; layer().append(b); setTimeout(() => b.remove(), 1700);
+    }, 1200);
+    return Promise.all([one('hank', 0, 8), one('sully', W * 0.7, -8)]).then(() => clearTimeout(heart));
+  }
+
   // Sit on top of an element (the painting's frame, or a dialog), tail swishing.
   function sitOn(id, rect, opts = {}) {
     const W = opts.size || 76;
@@ -478,7 +529,7 @@
   function act() {
     const id = pick(CAT_IDS);
     const sides = ['bottom', 'bottom', 'left', 'right', 'top'];
-    const opts = [() => peek(id, pick(sides)), () => peek(id, pick(sides)), () => walk(id)];
+    const opts = [() => peek(id, pick(sides)), () => peek(id, pick(sides)), () => walk(id), () => lie('sully'), () => chase(), () => brothers()];
     if (id === 'hank') opts.push(() => { FX.zoomies(); return new Promise((r) => setTimeout(r, 3000)); });
     if (screen === 'play') {
       const spot = perchSpot();
@@ -520,11 +571,14 @@
       });
     },
     dialogEnd() { if (perched) { perched._leave?.(); perched = null; } },
-    // Make a cat appear right away (handy for trying them out): peek-bottom, peek-left, walk, swat, sit.
+    // Make a cat appear right away (handy for trying them out): peek-bottom, peek-left, walk, swat, sit, lie, chase, brothers, disco, conga, rain, zoomies.
     now(kind, id = pick(CAT_IDS)) {
       const [k, side] = kind.split('-');
       if (k === 'peek') return peek(id, side || 'bottom');
       if (k === 'walk') return walk(id);
+      if (k === 'lie') return lie(id);
+      if (k === 'chase') return chase();
+      if (k === 'brothers') return brothers();
       if (FX[k]) { FX[k](); return new Promise((r) => setTimeout(r, 3500)); }
       if (k === 'swat') return swat(id, document.querySelector('#blobs .dab') || document.getElementById('go-commissions'));
       if (k === 'sit') { const r = perchSpot(); if (r) return sitOn(id, r); }
