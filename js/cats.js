@@ -11,11 +11,9 @@
 
   // ---------- The cats ----------
   const CATS = {
-    // Hank: chunky, muscly orange menace. Sully: very fluffy tabby, black and brown
-    // streaks, white belly, huge tail. Clementine: long-haired blue princess.
-    hank: { name: 'Hank', fur: '#ec9447', dark: '#b65f25', light: '#fde7cb', eye: '#f2c12e', nose: '#e8877c', inner: '#f4b5a4', long: false, stripes: true, chunky: true },
-    sully: { name: 'Sully', fur: '#a5774c', dark: '#2c1d12', light: '#fbf6ec', eye: '#c4d14a', nose: '#c98275', inner: '#e6b6a1', long: true, stripes: true, bigTail: true },
-    clementine: { name: 'Clementine', fur: '#8e98a7', dark: '#6c7584', light: '#d6dce5', eye: '#95d84f', nose: '#6e7280', inner: '#c6abb4', long: true, stripes: false, crown: true, lids: true },
+    hank: { name: 'Hank', fur: '#ec9447', dark: '#b65f25', light: '#fde7cb', eye: '#f2c12e', nose: '#e8877c', inner: '#f4b5a4', long: false, stripes: true },
+    sully: { name: 'Sully', fur: '#a87f57', dark: '#5a3d25', light: '#f2e3ca', eye: '#c4d14a', nose: '#c98275', inner: '#e6b6a1', long: true, stripes: true },
+    clementine: { name: 'Clementine', fur: '#8e98a7', dark: '#6c7584', light: '#d6dce5', eye: '#95d84f', nose: '#6e7280', inner: '#c6abb4', long: true, stripes: false },
   };
   const CAT_IDS = Object.keys(CATS);
 
@@ -46,13 +44,9 @@
     for (const x of [39, 61]) {
       s += `<ellipse cx="${x}" cy="37" rx="5.4" ry="6" fill="${c.eye}" stroke="${OL}" stroke-width="1.2"/>`;
       s += `<ellipse cx="${x}" cy="37.4" rx="1.8" ry="4.4" fill="#1a1008"/><circle cx="${x + 1.7}" cy="34.8" r="1.4" fill="#fff"/>`;
-      if (c.lids) s += `<path d="M${x - 6.2} 36.4a6.2 6.6 0 0 1 12.4 0Z" fill="${c.fur}" stroke="${OL}" stroke-width="1.2"/>`;
     }
-    if (c.crown) s += `<path d="M40 16l-2-10 6 5 6-8 6 8 6-5-2 10z" fill="#f4c64f" stroke="${OL}" stroke-width="1.3" stroke-linejoin="round"/><circle cx="50" cy="12" r="1.8" fill="#e4577a"/><circle cx="41" cy="9" r="1.1" fill="#7fc8f0"/><circle cx="59" cy="9" r="1.1" fill="#7fc8f0"/>`;
-    if (c.chunky) s += `<path d="M43 25q-3-4 0-7M57 25q3-4 0-7" stroke="${c.dark}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
     s += `<path d="M46.5 44h7l-3.5 4z" fill="${c.nose}" stroke="${OL}" stroke-width="1"/>`;
-    s += c.chunky ? `<path d="M50 48v2.5M50 50.5q-3 2.4-6 1M50 50.5q4 3 8-1" fill="none" stroke="${OL}" stroke-width="1.3" stroke-linecap="round"/>`
-      : `<path d="M50 48v2.5M50 50.5q-3 3-6 1M50 50.5q3 3 6 1" fill="none" stroke="${OL}" stroke-width="1.2" stroke-linecap="round"/>`;
+    s += `<path d="M50 48v2.5M50 50.5q-3 3-6 1M50 50.5q3 3 6 1" fill="none" stroke="${OL}" stroke-width="1.2" stroke-linecap="round"/>`;
     s += `<path d="M38 47l-17-2M38 50l-17 2M62 47l17-2M62 50l17 2" stroke="${c.long ? '#fff' : OL}" stroke-opacity=".75" stroke-width=".9" stroke-linecap="round"/>`;
     return s;
   }
@@ -69,20 +63,41 @@
       return `<svg viewBox="0 0 100 78" aria-hidden="true"><path d="M27 78C27 60 36 54 50 54C64 54 73 60 73 78Z" fill="${c.fur}" ${st}/>${head(c)}${paw(c, 33, 70)}${paw(c, 67, 70)}</svg>`;
     }
     if (pose === 'sit') {
-      const tw = c.bigTail ? 22 : c.long ? 14 : 10;
+      const tw = c.long ? 14 : 10;
       let s = `<svg viewBox="0 0 112 112" aria-hidden="true"><g class="tail" style="transform-origin:68px 104px">`;
       s += `<path d="M66 104C96 108 104 86 96 68" fill="none" stroke="${OL}" stroke-width="${tw + 3.5}" stroke-linecap="round"/>`;
       s += `<path d="M66 104C96 108 104 86 96 68" fill="none" stroke="${c.fur}" stroke-width="${tw}" stroke-linecap="round"/>`;
-      if (c.bigTail) s += `<path d="${fluff(96, 66, 12, 10, 180, 360, 8, 0.7)}" fill="${c.fur}" stroke="${OL}" stroke-width="1.4"/>`;
       if (c.stripes) s += `<path d="M84 104l4-6M94 94l5-3M98 82l5 0" stroke="${c.dark}" stroke-width="2.4" stroke-linecap="round"/>`;
       s += '</g>';
-      s += c.chunky ? `<path d="M20 108C12 82 28 62 50 60C72 62 88 82 80 108Z" fill="${c.fur}" ${st}/>` : `<path d="M28 108C22 84 30 62 50 60C70 62 78 84 72 108Z" fill="${c.fur}" ${st}/>`;
-      if (c.chunky) s += `<path d="M30 76q6 6 4 14M70 76q-6 6-4 14" stroke="${c.dark}" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/>`;
-      s += c.long ? `<path d="${fluff(50, 72, 13, 18, 10, 170, 18, 0.9)}" fill="${c.light}"/>` : `<ellipse cx="50" cy="80" rx="10" ry="15" fill="${c.light}"/>`;
+      s += `<path d="M28 108C22 84 30 62 50 60C70 62 78 84 72 108Z" fill="${c.fur}" ${st}/>`;
+      s += c.long ? `<path d="${fluff(50, 70, 14, 20, 20, 160, 10, 0.75)}" fill="${c.light}"/>` : `<ellipse cx="50" cy="80" rx="10" ry="15" fill="${c.light}"/>`;
       if (c.stripes) s += `<path d="M30 82q6 2 8 8M70 82q-6 2-8 8M29 96q6 1 8 6M71 96q-6 1-8 6" stroke="${c.dark}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
       s += `<path d="M42 90v15M58 90v15" stroke="${OL}" stroke-width="1.2" stroke-linecap="round"/>`;
       s += paw(c, 42, 106) + paw(c, 58, 106);
       return s + `<g transform="translate(0 2)">${head(c)}</g></svg>`;
+    }
+    if (pose === 'perch') {
+      const tw = c.bigTail ? 20 : c.long ? 14 : 10, t = 'M64 104C84 114 86 150 80 196';
+      let s = `<svg viewBox="0 0 112 200" aria-hidden="true"><g class="tail" style="transform-origin:64px 104px">`;
+      s += `<path d="${t}" fill="none" stroke="${OL}" stroke-width="${tw + 3.5}" stroke-linecap="round"/><path d="${t}" fill="none" stroke="${c.fur}" stroke-width="${tw}" stroke-linecap="round"/>`;
+      if (c.long) s += `<path d="${fluff(80, 194, 9, 7, 0, 180, 8, 0.6)}" fill="${c.fur}" stroke="${OL}" stroke-width="1.3"/>`;
+      s += '</g>';
+      s += `<path d="M28 108C22 84 30 62 50 60C70 62 78 84 72 108Z" fill="${c.fur}" ${st}/>`;
+      s += c.long ? `<path d="${fluff(50, 72, 13, 18, 10, 170, 18, 0.9)}" fill="${c.light}"/>` : `<ellipse cx="50" cy="80" rx="10" ry="15" fill="${c.light}"/>`;
+      s += `<path d="M42 90v15M58 90v15" stroke="${OL}" stroke-width="1.2" stroke-linecap="round"/>` + paw(c, 42, 106) + paw(c, 58, 106);
+      return s + `<g transform="translate(0 2)">${head(c)}</g></svg>`;
+    }
+    if (pose === 'climb') {
+      const leg = (d) => `<path d="${d}" stroke="${OL}" stroke-width="11" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${c.fur}" stroke-width="8" stroke-linecap="round" fill="none"/>`;
+      const pad = (x, y) => `<path d="${E(x, y, 6, 5)}" fill="${c.fur}" ${st}/>`;
+      let s = `<svg viewBox="0 0 90 170" aria-hidden="true"><g class="tail" style="transform-origin:50px 130px">`;
+      s += `<path d="M50 130C64 146 56 160 68 168" fill="none" stroke="${OL}" stroke-width="13" stroke-linecap="round"/><path d="M50 130C64 146 56 160 68 168" fill="none" stroke="${c.fur}" stroke-width="9.5" stroke-linecap="round"/></g>`;
+      s += leg('M40 126L14 132') + leg('M44 140L16 152') + pad(11, 132) + pad(13, 152);
+      s += `<path d="${E(50, 104, c.chunky ? 25 : 21, 36)}" fill="${c.fur}" ${st}/>`;
+      if (c.stripes) s += `<path d="M30 92q20 6 40 0M27 106q23 6 46 0M30 120q20 6 40 0" stroke="${c.dark}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+      s += leg('M36 82L12 90') + pad(9, 90);
+      s += `<g class="swat" style="transform-origin:36px 68px">${leg('M36 68L16 10')}<path d="${E(15, 7, 7, 6)}" fill="${c.fur}" ${st}/><path d="${E(15, 8, 2.5, 2.5)}${E(10, 3, 1.4, 1.4)}${E(15, 1.5, 1.4, 1.4)}${E(20, 3, 1.4, 1.4)}" fill="${c.inner}"/></g>`;
+      return s + `<g transform="translate(20 20) scale(.7)">${head(c)}</g></svg>`;
     }
     if (pose === 'paw') {
       let s = `<svg viewBox="0 0 400 44" aria-hidden="true" preserveAspectRatio="xMaxYMid meet">`;
@@ -93,27 +108,13 @@
       s += `<path d="${E(376, 22, 5, 6)}${E(389, 12, 3, 3)}${E(393, 22, 3, 3)}${E(389, 32, 3, 3)}" fill="${c.inner}"/>`;
       return s + '</svg>';
     }
-    if (pose === 'lie') {
-      // Lying stretched out on its side, front paws reaching forward, very long.
-      let s = `<svg viewBox="0 0 230 76" aria-hidden="true"><g class="tail" style="transform-origin:40px 56px">`;
-      const tw = c.bigTail ? 22 : 12;
-      s += `<path d="M42 56C20 62 8 52 6 40" fill="none" stroke="${OL}" stroke-width="${tw + 3.5}" stroke-linecap="round"/><path d="M42 56C20 62 8 52 6 40" fill="none" stroke="${c.fur}" stroke-width="${tw}" stroke-linecap="round"/></g>`;
-      s += `<path d="M36 50C38 34 60 28 110 28C150 28 168 34 170 50C168 64 150 70 104 70C60 70 36 66 36 50Z" fill="${c.fur}" ${st}/>`;
-      s += `<path d="M60 66C80 70 140 70 160 62C140 60 80 60 60 66Z" fill="${c.light}"/>`;
-      if (c.stripes) s += `<path d="M70 30q4 8 0 16M86 29q4 9 0 18M102 28q4 9 0 18M118 28q4 9 0 18M134 30q4 8 0 16" stroke="${c.dark}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-      if (c.long) s += `<path d="${fluff(104, 50, 70, 22, 20, 160, 22, 0.9)}" fill="none" stroke="${OL}" stroke-width="1" opacity=".5"/>`;
-      s += `<path d="M150 62h48a6 6 0 0 1 0 10h-48z" fill="${c.long ? c.light : c.fur}" ${st}/><path d="M146 55h56a6 6 0 0 1 0 10h-56z" fill="${c.long ? c.light : c.fur}" ${st}/>`;
-      s += `<g transform="translate(138 6) scale(.74)">${head(c)}</g>`;
-      return s + '</svg>';
-    }
     if (pose === 'walk') {
-      const tw = c.bigTail ? 20 : c.long ? 13 : 9;
+      const tw = c.long ? 13 : 9;
       const leg = (x, cls) => `<g class="lg ${cls}" style="transform-origin:${x}px 60px"><path d="M${x} 58v32" stroke="${OL}" stroke-width="11" stroke-linecap="round"/><path d="M${x} 58v32" stroke="${c.fur}" stroke-width="7.5" stroke-linecap="round"/></g>`;
       let s = `<svg viewBox="0 0 150 100" aria-hidden="true"><g class="tail" style="transform-origin:34px 50px">`;
       s += `<path d="M36 50C16 46 10 26 18 10" fill="none" stroke="${OL}" stroke-width="${tw + 3.5}" stroke-linecap="round"/><path d="M36 50C16 46 10 26 18 10" fill="none" stroke="${c.fur}" stroke-width="${tw}" stroke-linecap="round"/></g>`;
       s += leg(44, 'l1') + leg(100, 'l2');
-      s += `<path d="${c.chunky ? E(72, 55, 40, 22) : E(72, 56, 38, 18)}" fill="${c.fur}" ${st}/>`;
-      if (c.bigTail) s += `<path d="${E(60, 64, 22, 7)}" fill="${c.light}"/>`;
+      s += `<path d="${E(72, 56, 38, 18)}" fill="${c.fur}" ${st}/>`;
       if (c.long) s += `<path d="M40 64l5 8 5-6 5 8 5-6 5 8 5-6 5 8 5-6 5 8 5-6 5 6" fill="${c.fur}" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/>`;
       if (c.stripes) s += `<path d="M58 40q4 10 0 20M72 38q4 11 0 22M86 40q4 10 0 20" stroke="${c.dark}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
       s += leg(54, 'l2') + leg(92, 'l1');
@@ -129,37 +130,36 @@
 
   // ---------- The critics ----------
   const WHO = { justin: 'Justin', hank: 'Hank', sully: 'Sully', clementine: 'Clementine' };
-  // You're "Mom", Justin is "Dad". Clementine only likes the two of you.
   const LINES = {
     3: {
-      justin: ['“That’s going on the fridge. No. The Louvre.”', '“Babe. BABE. It’s perfect.”', '“I’ve never seen a better colour in my life. I checked.”', '“Even Clementine is impressed, and she hates everything.”', '“Can’t tell where the old paint ends. Witchcraft.”'],
-      hank: ['Hank sat directly on the painting. This is his highest honour.', 'Hank got so excited he chased Clementine around the house twice.', 'Hank flopped over upside down in approval. Hold him by the toe, he won’t mind.', 'Hank headbutted the easel with his giant muscly head. That’s love.'],
-      sully: ['Sully stretched out in front of it, all four feet of him. Peak comfort art.', 'Sully gave it a long, slow blink and flopped over. You’ve been accepted.', 'Sully swished his huge fluffy tail across it. Perfect, he says.', 'Sully and Hank cuddled up to admire it together. Brothers agree.'],
-      clementine: ['Clementine climbed onto your chest and purred. You may stay. Everyone else must leave.', 'Princess Clementine approves. This is a royal decree.', 'Clementine hissed at the window, then purred at the painting. High praise.', 'Clementine let Sully look at it too. Just this once.'],
+      justin: ['“That’s going on the fridge. No. The Art Museum.”', '“Babe. BABE. It’s perfect.”', '“People are saying it might be the best color ever.”', '“Okay, now you’re just showing off.”', '“Yeah, yeah, yeah.. you’re better than me.”'],
+      hank: ['Hank sat directly on the painting. This is his highest honour.', 'Hank yelled at it approvingly for four straight minutes.', 'Hank tried to eat the canvas. ', 'Hank won’t stop staring at it..?'],
+      sully: ['Sully sat weirdly against the painting. He likes it!', 'Sully kneaded the canvas and purred like a motorboat.', 'Sully fell asleep in front of it.'],
+      clementine: ['Clementine is actually really really proud', 'Clementine let you pet her. Once. Don’t push it.', 'Clementine slow blinked at it.. but she has airplane ears.'],
     },
     2: {
-      justin: ['“Honestly? Perfect. I can’t see a difference.” (He can, a little.)', '“Wow! Is it meant to be that colour? Kidding. Mostly.”', '“So close. I’d still hang it up.”'],
-      hank: ['Hank sniffed it, then went to bother Clementine instead.', 'Hank sat next to it, not on it. Close.', 'Hank yelled at it once. Approval pending.'],
-      sully: ['Sully lay down beside it and got very long. Mostly approving.', 'Sully blinked twice. Two out of three blinks.'],
-      clementine: ['Clementine flicked her tail. From her, that means “fine”.', 'Clementine glared at it, but she glares at everything except you.'],
+      justin: ['“Honestly? Perfect. I can’t see a difference.” (I can, a little.)', '“I could do better. *yawn*”', '“So close. I’d still hang it up.”'],
+      hank: ['Hank sniffed it and walked away. Respectfully.', 'Hank sat next to it, not on it. Close.', 'Hank meowed once. Approval pending.'],
+      sully: ['Sully blinked twice. Two out of three blinks.', 'Sully lay down beside it. Almost on it.'],
+      clementine: ['Clementine flicked her tail. That means “fine”.', 'Clementine looked at it for one whole second. Progress.'],
     },
     1: {
-      justin: ['“It’s… very you. I love it. Let’s keep going.”', '“Did Hank walk across this?”', '“It’s… a colour. Definitely a colour.”'],
-      hank: ['Hank knocked your water cup over. He has notes.', 'Hank tried to eat the brush instead.'],
-      sully: ['Sully fell asleep halfway through looking at it. Very long nap.', 'Sully rolled onto his back. That’s a no, but a cute no.'],
-      clementine: ['Clementine turned her back on it. Classic princess.', 'Clementine left the room. Dramatically. Sully followed her.'],
+      justin: ['“It’s… very you. I love it. Let’s keep going.”', '“Did Hank walk across this?”', '“It’s… a color. Definitely a color.”'],
+      hank: ['Hank wants to play with this one.', 'Hank yawned at it. Rude, but fair.'],
+      sully: ['Sully fell asleep halfway through looking at it.', 'Sully is too busy being in the way to rate this one.'],
+      clementine: ['Clementine turned her back on it. Classic Clementine.', 'Clementine left the room. Quickly.'],
     },
     0: {
       justin: ['Justin: “Hmm. Maybe a little more… paint?”', 'Justin: “Is that the right colour? Asking for Hank.”'],
-      hank: ['Hank has filed a formal complaint. Then knocked it off the table.', 'Hank hissed at the palette, then went to harass Clementine. Not close enough.'],
-      sully: ['Sully squinted at it and stretched out in the other direction.', 'Sully looked at Hank. Hank looked at Sully. Not close enough.'],
-      clementine: ['Clementine is glaring at it from across the room. Not good.', 'Clementine says no. She says no to everyone, but this time she means it.'],
+      hank: ['Hank has filed a formal complaint.', 'Hank texted me LMAO when he saw this one.'],
+      sully: ['Sully scampered away when he saw this one.', 'Sully has no thoughts on this. How surprising.'],
+      clementine: ['Clementine is pretending it doesn’t exist.', 'Clementine says no.. and she means it this time.'],
     },
     done: {
-      justin: ['“Hanging it up tonight. You’re incredible.”', '“This is the best one yet. Don’t tell the cats I said that.”'],
-      hank: ['Hank has claimed it. It is now Hank’s painting, and he will defend it from Clementine.', 'Hank and Sully cuddled up underneath it. The brothers approve.'],
-      sully: ['Sully stretched out underneath it and purred like a motorboat.', 'Sully swished his giant tail at it for ten minutes straight.'],
-      clementine: ['Clementine approves. She will only ever say so to you and Justin.', 'Clementine is sitting in front of it so nobody else can touch it. Except Sully. Sometimes.'],
+      justin: ['“My artist!!!”', '“This is the best one yet. Even better than the last one!”'],
+      hank: ['Hank has claimed it. It is now Hank’s painting.', 'Hank is rubbing his face on the frame. I think he loves it.'],
+      sully: ['Sully curled up underneath it and purred.', 'Sully slow-blinked at it for ten minutes straight.'],
+      clementine: ['Clementine approves. She will never say so out loud.', 'Clementine sat on top of it for 3 hours straight.'],
     },
   };
 
@@ -212,11 +212,7 @@
   // ---------- Cameos ----------
   // The cats wander in now and then: peeking round an edge, batting at
   // something, strolling past, or sitting on the painting's frame.
-  const SOUNDS = {
-    hank: ['MRAOW!', '*chirps menacingly*', 'mrrp! *knocks something over*', 'meow? (upside down is fine)', '*zoomies*', '*goes to find Clementine*'],
-    sully: ['prrrrrrrrr', 'mrrp ♥', '*stretches out even longer*', '*flops over for belly rubs*', 'mew?', '*looks for Hank to cuddle*'],
-    clementine: ['hssss… oh, it’s you. prrr', '*glares at everyone but you*', 'mrrp (Sully may stay)', '*demands chest cuddles*', 'meow. (royal decree)'],
-  };
+  const SOUNDS = ['... wat', 'meow!', 'prrrrrr', 'stop', '*chirp*', ':3', 'feed me', '*slow blink*', 'AAAAAAAAAAAAH!'];
   let timer = null, active = null, screen = 'title', first = true, perched = null;
   const layer = () => document.getElementById('cats');
   const overlayOn = () => document.getElementById('overlay')?.classList.contains('on');
@@ -236,7 +232,7 @@
     const r = el.getBoundingClientRect();
     const b = document.createElement('div');
     b.className = 'meow';
-    b.textContent = `${CATS[id].name}: ${pick(SOUNDS[id])}`;
+    b.textContent = `${CATS[id].name}: ${pick(Array.isArray(SOUNDS) ? SOUNDS : SOUNDS[id] || Object.values(SOUNDS).flat())} ♥`;
     b.style.left = Math.min(Math.max(8, r.left + r.width / 2 - 70), innerWidth - 150) + 'px';
     b.style.top = Math.min(Math.max(8, r.top - 6), innerHeight - 60) + 'px';
     layer().append(b);
@@ -285,8 +281,8 @@
     const out = fromLeft ? `translateX(${-tx - 20}px)` : `translateX(${innerWidth - tx + 20}px)`;
     const back = fromLeft ? 'translateX(-22px)' : 'translateX(22px)';
     const bonk = () => { target.classList.remove('bonk'); void target.offsetWidth; target.classList.add('bonk'); };
-    setTimeout(bonk, 800); setTimeout(bonk, 1400);
-    setTimeout(() => target.classList.remove('bonk'), 2200);
+    setTimeout(bonk, 1800); setTimeout(bonk, 2400);
+    setTimeout(() => target.classList.remove('bonk'), 3200);
     return play(el, [{ transform: out }, { transform: 'translateX(0)', offset: 0.3 }, { transform: back, offset: 0.42 }, { transform: 'translateX(0)', offset: 0.52 }, { transform: 'translateX(0)', offset: 0.7 }, { transform: out }], 2700, out);
   }
 
@@ -299,46 +295,6 @@
     el.style.left = '0px';
     const a = `translateX(${left ? innerWidth + 10 : -W - 10}px)`, b = `translateX(${left ? -W - 10 : innerWidth + 10}px)`;
     return play(el, [{ transform: a }, { transform: b }], (innerWidth + W) * 22, b);
-  }
-
-  // Lie down along the bottom of the screen and get longer (Sully's favourite).
-  function lie(id) {
-    const W = 200, left = Math.random() < 0.5;
-    const el = make(id, 'lie', 'walk' + (left ? ' flip' : ''));
-    el.style.width = W + 'px';
-    el.style.top = innerHeight - W * 76 / 230 + 4 + 'px';
-    el.style.left = (left ? innerWidth - W * 0.86 : W * -0.14) + 'px';
-    el.style.transformOrigin = left ? '100% 100%' : '0 100%';
-    const out = `translateX(${left ? W : -W}px)`;
-    return play(el, [{ transform: out }, { transform: 'none', offset: 0.12 }, { transform: 'scaleX(1.14)', offset: 0.45 }, { transform: 'scaleX(1.02)', offset: 0.6 }, { transform: 'scaleX(1.18)', offset: 0.85 }, { transform: out }], rand(7000, 9000), out);
-  }
-
-  // Hank chases Clementine across the screen.
-  function chase() {
-    const W = 112, left = Math.random() < 0.5, y = innerHeight - W * 100 / 150 + 6, ms = (innerWidth + W * 3) * 7;
-    const a = `translateX(${left ? innerWidth + 10 : -W - 10}px)`, b = `translateX(${left ? -W * 2.6 : innerWidth + W * 1.6}px)`;
-    const run = (id, delay) => {
-      const el = make(id, 'walk', 'walk fast' + (left ? ' flip' : ''));
-      el.style.width = W + 'px'; el.style.top = y + 'px'; el.style.left = '0px';
-      el.style.transform = a;
-      return new Promise((done) => setTimeout(() => play(el, [{ transform: a }, { transform: b }], ms, b).then(done), delay));
-    };
-    return Promise.all([run('clementine', 0), run('hank', 420)]);
-  }
-
-  // The brothers peek in together, leaning on each other.
-  function brothers() {
-    const W = 98, H = W * 0.78, x = rand(8, innerWidth - W * 1.7 - 8);
-    const one = (id, dx, tilt) => {
-      const el = make(id, 'peek', 'peek duo');
-      el.style.width = W + 'px'; el.style.left = x + dx + 'px'; el.style.top = innerHeight + 'px';
-      return play(el, [{ transform: `rotate(${tilt}deg)` }, { transform: `translate(0,${-0.92 * H}px) rotate(${tilt}deg)`, offset: 0.14 }, { transform: `translate(0,${-0.92 * H}px) rotate(${tilt}deg)`, offset: 0.86 }, { transform: `rotate(${tilt}deg)` }], 6000, `rotate(${tilt}deg)`);
-    };
-    const heart = setTimeout(() => {
-      const b = document.createElement('div'); b.className = 'meow'; b.textContent = 'Hank + Sully ♥';
-      b.style.left = x + W * 0.35 + 'px'; b.style.top = innerHeight - H - 40 + 'px'; layer().append(b); setTimeout(() => b.remove(), 1700);
-    }, 1200);
-    return Promise.all([one('hank', 0, 8), one('sully', W * 0.7, -8)]).then(() => clearTimeout(heart));
   }
 
   // Sit on top of an element (the painting's frame, or a dialog), tail swishing.
@@ -369,9 +325,8 @@
   // Pick something to do for the screen that's showing.
   function act() {
     const id = pick(CAT_IDS);
-    // Hank doesn't mind hanging upside down from the top.
-    const sides = id === 'hank' ? ['bottom', 'top', 'top', 'left', 'right'] : ['bottom', 'bottom', 'left', 'right', 'top'];
-    const opts = [() => peek(id, pick(sides)), () => peek(id, pick(sides)), () => walk(id), () => lie('sully'), () => chase(), () => brothers()];
+    const sides = ['bottom', 'bottom', 'left', 'right', 'top'];
+    const opts = [() => peek(id, pick(sides)), () => peek(id, pick(sides)), () => walk(id)];
     if (screen === 'play') {
       const spot = perchSpot();
       if (spot) opts.push(() => sitOn(id, spot));
@@ -417,14 +372,23 @@
       const [k, side] = kind.split('-');
       if (k === 'peek') return peek(id, side || 'bottom');
       if (k === 'walk') return walk(id);
-      if (k === 'lie') return lie(id);
-      if (k === 'chase') return chase();
-      if (k === 'brothers') return brothers();
       if (k === 'swat') return swat(id, document.querySelector('#blobs .dab') || document.getElementById('go-commissions'));
       if (k === 'sit') { const r = perchSpot(); if (r) return sitOn(id, r); }
       return Promise.resolve();
     },
   };
 
-  Object.assign(PM, { CATS, catSVG, critic, criticHTML, soyjaks, cameo });
+  // The title screen: Clementine perched on top of the easel, Sully on its shelf,
+  // and Hank clinging to the side of the frame swatting at Clementine's tail.
+  function titleScene(svg) {
+    if (!svg || svg.querySelector('.tcat')) return;
+    const nest = (id, pose, x, y, w, h) => catSVG(id, pose).replace('<svg ', `<svg class="tcat" data-cat="${id}" x="${x}" y="${y}" width="${w}" height="${h}" `);
+    svg.insertAdjacentHTML('beforeend',
+      nest('sully', 'sit', 34, 230, 74, 74) +
+      `<g transform="rotate(-8 272 40)">${nest('clementine', 'perch', 232, -46, 84, 150)}</g>` +
+      nest('hank', 'climb', 306, 92, 72, 136));
+    svg.querySelectorAll('.tcat').forEach((el) => el.addEventListener('click', (e) => { e.stopPropagation(); meow(el, el.dataset.cat); }));
+  }
+
+  Object.assign(PM, { CATS, catSVG, titleScene, critic, criticHTML, soyjaks, cameo });
 })(typeof globalThis !== 'undefined' ? globalThis : window);

@@ -1,4 +1,4 @@
-# PaintMix
+# J&J Paint Mix
 
 A paint-mixing restoration game for phones. It is a plain static site (HTML, CSS and JavaScript) with no build step and no outside requests, so it runs from any static host.
 
@@ -16,7 +16,7 @@ All paths are relative, so it also works from a subfolder or a custom domain. Pa
 1. Open the Pages link in Safari.
 2. Tap **Get the app** on the title screen for the steps, or do this yourself: tap **Share** (on newer iOS it is under the **•••** menu), then **Add to Home Screen**, keep **Open as Web App** on, and tap **Add**.
 
-PaintMix then opens full screen from its icon, with no browser bars, and works offline. On Android and desktop Chrome or Edge, **Get the app** shows the browser's own install prompt.
+J&J Paint Mix then opens full screen from its icon, with no browser bars, and works offline. On Android and desktop Chrome or Edge, **Get the app** shows the browser's own install prompt.
 
 ## Pushing an update
 

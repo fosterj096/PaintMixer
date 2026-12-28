@@ -123,6 +123,7 @@
     const all = ci < 0;
     if (all) ci = CH.length - 1;
     $('title-painting').innerHTML = paintingSVG(ci, { full: all, custom: all ? save.custom[CH[ci].id] : null });
+    PM.titleScene(document.querySelector('.easel-art'));
     const count = CH.reduce((n, c) => n + c.regions.length, 0);
     const got = CH.reduce((n, c, i) => n + c.regions.filter((_, ri) => starsOf(i, ri)).length, 0);
     $('prog-c').textContent = `${got}/${count} patches`;
@@ -451,13 +452,13 @@
   let installEvt = null;
   const refreshInstall = () => { $('go-install').hidden = !(hosted && !standalone() && (isIOS || installEvt)); };
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; refreshInstall(); });
-  addEventListener('appinstalled', () => { installEvt = null; refreshInstall(); toast('PaintMix is on your home screen.'); });
+  addEventListener('appinstalled', () => { installEvt = null; refreshInstall(); toast('J&J Paint Mix is on your home screen.'); });
   $('go-install').onclick = async () => {
     if (installEvt) { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; refreshInstall(); return; }
     const share = '<svg viewBox="0 0 24 24" aria-label="Share"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 11v9h14v-9"/></svg>';
     const plus = '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
     openDialog(`<h2>Get the app</h2>
-      <p class="verdict">Put PaintMix on your home screen. It opens full screen and works offline.</p>
+      <p class="verdict">Put J&amp;J Paint Mix on your home screen. It opens full screen and works offline.</p>
       <ol class="steps">
         <li><span>Tap the Share button ${share} in Safari. On newer iOS it sits under the <b>•••</b> menu.</span></li>
         <li><span>Scroll down and tap <b>Add to Home Screen</b> ${plus}</span></li>

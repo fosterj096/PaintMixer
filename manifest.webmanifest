@@ -1,8 +1,8 @@
 {
   "id": "./",
   "lang": "en",
-  "name": "PaintMix",
-  "short_name": "PaintMix",
+  "name": "J&J Paint Mix",
+  "short_name": "J&J Paint Mix",
   "description": "Mix paints to restore damaged paintings.",
   "start_url": "./",
   "scope": "./",
